@@ -8,6 +8,8 @@ A playful music maker for the browser, where every instrument is a cog.
 
 Each tooth on a cog is a note, and the taller the tooth, the higher the note. The cogs turn on one axle, and a bar above them plays every tooth that passes. Everything else is a cog too: effects, volume, speed, even the sound of a single note. One song cog swaps the others in and out, so in the end one big machine plays the whole song.
 
+![Between two sections of a song, claws lift the cogs off the axle, put them away on the stand at the back and bring in the next ones](docs/changing.gif)
+
 ## What you can do
 
 - Build songs from recorded instruments, drums, synth sounds and your own audio files
