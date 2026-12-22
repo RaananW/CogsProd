@@ -2,6 +2,8 @@
 
 A playful music maker for the browser, where every instrument is a cog.
 
+**[Try it here](https://raananw.github.io/CogsProd/)**
+
 ![The machine playing Clockwork garden: a row of colourful cogs on one axle, with the spare cogs on a stand behind it, and the song’s sections below](docs/machine.jpg)
 
 Each tooth on a cog is a note, and the taller the tooth, the higher the note. The cogs turn on one axle, and a bar above them plays every tooth that passes. Everything else is a cog too: effects, volume, speed, even the sound of a single note. One song cog swaps the others in and out, so in the end one big machine plays the whole song.
@@ -27,7 +29,7 @@ npm run dev
 
 Then open http://localhost:5188. The 3D machine needs a browser with WebGPU. Without it, you can still make music with the flat cogs.
 
-`npm test` runs the tests, and `npm run build` makes a version to publish in `dist`.
+`npm test` runs the tests, and `npm run build` makes a version to publish in `dist`. Every push to `main` is tested and then published to GitHub Pages.
 
 [PLAN.md](PLAN.md) explains the ideas behind the machine, what comes next, and where everything is in the code.
 
