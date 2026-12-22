@@ -3,12 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Make music with cogs" />
+    <title>CogsProd: make music with cogs in your browser</title>
+    <meta name="description" content="A free, playful music maker where every instrument is a cog. Shape the teeth to write notes, and watch one big 3D machine play your song." />
+    <link rel="canonical" href="https://raananw.github.io/CogsProd/" />
+    <meta name="theme-color" content="#cfe4e6" />
+
+    <!-- What people see when someone shares the link. These need full addresses. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CogsProd" />
+    <meta property="og:title" content="CogsProd: make music with cogs" />
+    <meta property="og:description" content="A free, playful music maker where every instrument is a cog in one big 3D machine." />
+    <meta property="og:url" content="https://raananw.github.io/CogsProd/" />
+    <meta property="og:image" content="https://raananw.github.io/CogsProd/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A wooden music machine with a row of colourful cogs, and more cogs on a stand behind it" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CogsProd",
+        "url": "https://raananw.github.io/CogsProd/",
+        "description": "A playful music maker for the browser, where every instrument is a cog.",
+        "image": "https://raananw.github.io/CogsProd/preview.jpg",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript. The 3D machine requires WebGPU.",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "author": { "@type": "Person", "name": "Raanan Weber", "url": "https://github.com/RaananW" }
+      }
+    </script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100' fill='%23d8402f'%3E%3Cg id='a'%3E%3Crect x='-9' y='-46' width='18' height='92' rx='4'/%3E%3Crect x='-46' y='-9' width='92' height='18' rx='4'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(45)'/%3E%3Ccircle r='33'/%3E%3Ccircle r='11' fill='%23fff3dc'/%3E%3C/svg%3E" />
-    <title>CogsProd</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>CogsProd</h1>
+      <p>CogsProd is a free, playful music maker for the browser, where every instrument is a cog. It needs JavaScript to run.</p>
+      <p>Each tooth on a cog is a note, and the taller the tooth, the higher the note. Build songs from recorded instruments, drums, synth sounds and your own audio files, give each instrument its own effects, and watch one big 3D machine play it all.</p>
+      <p>Start from a built-in song, such as Clockwork garden, Korobeiniki (the Tetris theme), In the Hall of the Mountain King or When the Saints Go Marching In.</p>
+      <p><a href="https://github.com/RaananW/CogsProd">CogsProd on GitHub</a></p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
