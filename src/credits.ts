@@ -15,6 +15,7 @@ export interface SampleCatalog extends Credit {
 }
 
 export const AUTHOR = { name: 'Raanan Weber', url: 'https://github.com/RaananW' }
+export const CODE = 'https://github.com/RaananW/CogsProd'
 
 const CC0 = { license: 'Public domain (CC0 1.0)', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' }
 

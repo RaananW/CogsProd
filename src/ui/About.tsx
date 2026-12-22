@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AUTHOR, CATALOGS, TOOLS, type Credit } from '../credits'
+import { AUTHOR, CATALOGS, CODE, TOOLS, type Credit } from '../credits'
 import { soundInfo } from '../model'
 import { Dialog } from './Dialog'
 
@@ -22,7 +22,7 @@ export function About({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="About CogsProd" onClose={onClose}>
       <div className="about">
-        <p>A music machine where everything is a cog. Made by <Link to={AUTHOR.url}>{AUTHOR.name}</Link>.</p>
+        <p>A music machine where everything is a cog. Made by <Link to={AUTHOR.url}>{AUTHOR.name}</Link>. <Link to={CODE}>See the code on GitHub</Link>.</p>
         <h3>Recorded instruments</h3>
         <ul>
           {CATALOGS.map((c) => <CreditItem key={c.name} credit={c} what={list.format(c.sounds.map((id) => soundInfo(id).label))} />)}
