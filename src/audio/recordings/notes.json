@@ -1,0 +1,183 @@
+{
+  "piano": [
+    {"midi":29.90822,"start":0,"length":5.9},
+    {"midi":35.88469,"start":5.95,"length":5.9},
+    {"midi":41.97904,"start":11.9,"length":5.9},
+    {"midi":47.98334,"start":17.85,"length":5.9},
+    {"midi":53.97812,"start":23.8,"length":5.9},
+    {"midi":59.99224,"start":29.75,"length":5.9},
+    {"midi":65.99576,"start":35.7,"length":5.9},
+    {"midi":72.00992,"start":41.65,"length":5.9},
+    {"midi":77.98618,"start":47.6,"length":5.9},
+    {"midi":84.05471,"start":53.55,"length":5.9},
+    {"midi":89.94421,"start":59.5,"length":5.9},
+    {"midi":96.16135,"start":65.45,"length":5.9}
+  ],
+  "strings": [
+    {"midi":35.99736,"loop":[0.85,4.73858],"start":0,"length":4.83858},
+    {"midi":42.96615,"loop":[1.75,5.00633],"start":4.88858,"length":5.10633},
+    {"midi":50.10417,"loop":[1,4.99333],"start":10.04492,"length":5.09333},
+    {"midi":56.99588,"loop":[1.5,4.06408],"start":15.18825,"length":4.16408},
+    {"midi":61.98,"loop":[1.5,4.32542],"start":19.40233,"length":4.42542},
+    {"midi":66.00103,"loop":[0.8,4.6565],"start":23.87775,"length":4.7565},
+    {"midi":72.01241,"loop":[1.45,5.56433],"start":28.68425,"length":5.66433},
+    {"midi":79.06902,"loop":[1.45,4.4595],"start":34.39858,"length":4.5595},
+    {"midi":86.00023,"loop":[1.2,5.29508],"start":39.00808,"length":5.39508}
+  ],
+  "flute": [
+    {"midi":60,"loop":[1.4,4.70192],"start":0,"length":4.80192},
+    {"midi":63.98,"loop":[1.1,3.15317],"start":4.85192,"length":3.25317},
+    {"midi":68.95623,"loop":[1.7,4.05125],"start":8.15508,"length":4.15125},
+    {"midi":72,"loop":[0.5,3.11892],"start":12.35633,"length":3.21892},
+    {"midi":75.98714,"loop":[0.65,2.71258],"start":15.62525,"length":2.81258},
+    {"midi":81.00489,"loop":[0.8,3.12092],"start":18.48783,"length":3.22092},
+    {"midi":83.98,"loop":[1.7,4.27567],"start":21.75875,"length":4.37567},
+    {"midi":88.02075,"loop":[1.1,5.15333],"start":26.18442,"length":5.25333},
+    {"midi":92.97937,"loop":[0.55,3.98733],"start":31.48775,"length":4.08733},
+    {"midi":95.99993,"loop":[0.65,3.80283],"start":35.62508,"length":3.90283}
+  ],
+  "harp": [
+    {"midi":37.96128,"start":0,"length":4},
+    {"midi":44.95095,"start":4.05,"length":4},
+    {"midi":51.95146,"start":8.1,"length":4},
+    {"midi":58.88341,"start":12.15,"length":4},
+    {"midi":64.99582,"start":16.2,"length":4},
+    {"midi":71.88311,"start":20.25,"length":4},
+    {"midi":78.93659,"start":24.3,"length":4},
+    {"midi":85.91723,"start":28.35,"length":3.87858},
+    {"midi":92.80593,"start":32.27858,"length":3.57967}
+  ],
+  "upright": [
+    {"midi":27.97085,"start":0,"length":3},
+    {"midi":30.90153,"start":3.05,"length":3},
+    {"midi":35.77692,"start":6.1,"length":2.26556},
+    {"midi":40.00282,"start":8.41556,"length":2.93785},
+    {"midi":45.32941,"start":11.40342,"length":3},
+    {"midi":49.03712,"start":14.45342,"length":2.90994},
+    {"midi":52.00622,"start":17.41335,"length":2.47921},
+    {"midi":55.92095,"start":19.94256,"length":2.13121}
+  ],
+  "glockenspiel": [
+    {"midi":79.12802,"start":0,"length":3.5},
+    {"midi":84.03274,"start":3.55,"length":3.5},
+    {"midi":90.96554,"start":7.1,"length":3.5},
+    {"midi":96.15754,"start":10.65,"length":3.5},
+    {"midi":103.15998,"start":14.2,"length":3.5},
+    {"midi":108.23979,"start":17.75,"length":2.7855}
+  ],
+  "concertmarimba": [
+    {"midi":40.97924,"start":0,"length":2.5},
+    {"midi":47.9671,"start":2.55,"length":2.5},
+    {"midi":54.98228,"start":5.1,"length":2.5},
+    {"midi":59.02184,"start":7.65,"length":2.5},
+    {"midi":65.00086,"start":10.2,"length":2.5},
+    {"midi":72.04038,"start":12.75,"length":2.47173},
+    {"midi":78.98,"start":15.27173,"length":2.1891},
+    {"midi":83.00001,"start":17.51083,"length":1.63575},
+    {"midi":88.98009,"start":19.19658,"length":2.13954},
+    {"midi":96.00003,"start":21.38613,"length":1.70521}
+  ],
+  "kick": [
+    {"start":0,"length":1.2}
+  ],
+  "snare": [
+    {"start":0,"length":0.8}
+  ],
+  "clap": [
+    {"start":0,"length":0.6}
+  ],
+  "hat": [
+    {"start":0,"length":0.5}
+  ],
+  "tom": [
+    {"start":0,"length":1.4}
+  ],
+  "guitar": [
+    {"midi":36.00653,"start":0,"length":3.5},
+    {"midi":39.99989,"start":3.55,"length":3.5},
+    {"midi":45.11848,"start":7.1,"length":3.5},
+    {"midi":50.05015,"start":10.65,"length":3.5},
+    {"midi":54.97334,"start":14.2,"length":3.5},
+    {"midi":59.16521,"start":17.75,"length":2.25446},
+    {"midi":63.9986,"start":20.05446,"length":3.5},
+    {"midi":67.04,"start":23.60446,"length":2.37423},
+    {"midi":71.14428,"start":26.02869,"length":1.89869},
+    {"midi":74.10021,"start":27.97738,"length":1.24283},
+    {"midi":78.00202,"start":29.27021,"length":1.36217},
+    {"midi":84.06397,"start":30.68238,"length":0.89492}
+  ],
+  "electricbass": [
+    {"midi":27.97538,"start":0,"length":3},
+    {"midi":31.08849,"start":3.05,"length":3},
+    {"midi":34.12326,"start":6.1,"length":3},
+    {"midi":36.98815,"start":9.15,"length":2.90373},
+    {"midi":38.97023,"start":12.10373,"length":3}
+  ],
+  "shaker": [
+    {"start":0,"length":0.26529}
+  ],
+  "conga": [
+    {"start":0,"length":0.9}
+  ],
+  "vibraphone": [
+    {"midi":53.00233,"start":0,"length":4},
+    {"midi":56.9998,"start":4.05,"length":4},
+    {"midi":59.99826,"start":8.1,"length":4},
+    {"midi":64,"start":12.15,"length":4},
+    {"midi":67,"start":16.2,"length":4},
+    {"midi":71,"start":20.25,"length":4},
+    {"midi":74,"start":24.3,"length":4},
+    {"midi":77,"start":28.35,"length":4},
+    {"midi":80.9997,"start":32.4,"length":4},
+    {"midi":83.99932,"start":36.45,"length":4},
+    {"midi":88,"start":40.5,"length":4}
+  ],
+  "kalimba": [
+    {"midi":48.99505,"start":0,"length":2.5},
+    {"midi":55.2395,"start":2.55,"length":2.5},
+    {"midi":60.54042,"start":5.1,"length":2.5},
+    {"midi":65.37783,"start":7.65,"length":2.5},
+    {"midi":70.51554,"start":10.2,"length":2.24431},
+    {"midi":73.0988,"start":12.49431,"length":2.39142},
+    {"midi":77.257,"start":14.93573,"length":1.67854},
+    {"midi":82.45508,"start":16.66427,"length":1.29313},
+    {"midi":85.3681,"start":18.0074,"length":1.86644},
+    {"midi":89.78868,"start":19.92383,"length":1.66723}
+  ],
+  "trumpet": [
+    {"midi":52.87427,"loop":[1.75,3.78708],"start":0,"length":3.88708},
+    {"midi":56.9689,"loop":[1.3,3.30975],"start":3.93708,"length":3.40975},
+    {"midi":60.01674,"loop":[0.6,5.19483],"start":7.39683,"length":5.29483},
+    {"midi":62.99462,"loop":[1.05,3.58317],"start":12.74167,"length":3.68317},
+    {"midi":67.09326,"loop":[1.15,4.42283],"start":16.47483,"length":4.52283},
+    {"midi":69.96472,"loop":[1.75,3.99183],"start":21.04767,"length":4.09183},
+    {"midi":74.04244,"loop":[1.3,3.39175],"start":25.1895,"length":3.49175},
+    {"midi":77.01595,"loop":[1.75,5.18883],"start":28.73125,"length":5.28883},
+    {"midi":81.11028,"loop":[1.25,5.43975],"start":34.07008,"length":5.53975},
+    {"midi":84,"loop":[1.7,4.48842],"start":39.65983,"length":4.58842}
+  ],
+  "clarinet": [
+    {"midi":50.04561,"loop":[1.55,3.55325],"start":0,"length":3.65325},
+    {"midi":53.02,"loop":[1.6,3.60525],"start":3.70325,"length":3.70525},
+    {"midi":58.01161,"loop":[1.65,3.65183],"start":7.4585,"length":3.75183},
+    {"midi":62.0406,"loop":[0.95,3.02133],"start":11.26033,"length":3.12133},
+    {"midi":65.06,"loop":[0.9,2.90742],"start":14.43167,"length":3.00742},
+    {"midi":70.02,"loop":[1.75,3.8885],"start":17.48908,"length":3.9885},
+    {"midi":74.04,"loop":[1.4,3.42425],"start":21.52758,"length":3.52425},
+    {"midi":77.06,"loop":[1.7,5.405],"start":25.10183,"length":5.505},
+    {"midi":82.04831,"loop":[1.2,3.22842],"start":30.65683,"length":3.32842},
+    {"midi":86.06,"loop":[1.75,4.02467],"start":34.03525,"length":4.12467}
+  ],
+  "tenorsax": [
+    {"midi":46.00091,"loop":[1,3.00783],"start":0,"length":3.10783},
+    {"midi":50.00985,"loop":[1.25,3.42267],"start":3.15783,"length":3.52267},
+    {"midi":54.00417,"loop":[0.75,2.82033],"start":6.7305,"length":2.92033},
+    {"midi":58.00389,"loop":[1.35,3.50808],"start":9.70083,"length":3.60808},
+    {"midi":62.01024,"loop":[1.65,5.92717],"start":13.35892,"length":6.02717},
+    {"midi":66,"loop":[0.5,2.51083],"start":19.43608,"length":2.61083},
+    {"midi":70,"loop":[1.75,5.54458],"start":22.09692,"length":5.64458},
+    {"midi":74,"loop":[0.5,2.65383],"start":27.7915,"length":2.75383},
+    {"midi":78,"loop":[0.5,2.91108],"start":30.59533,"length":3.01108},
+    {"midi":82,"loop":[1.75,3.806],"start":33.65642,"length":3.906}
+  ]
+}
