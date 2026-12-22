@@ -2,6 +2,8 @@
 
 A playful music maker for the browser, where every instrument is a cog.
 
+![The machine playing Clockwork garden: a row of colourful cogs on one axle, with the spare cogs on a stand behind it, and the song’s sections below](docs/machine.jpg)
+
 Each tooth on a cog is a note, and the taller the tooth, the higher the note. The cogs turn on one axle, and a bar above them plays every tooth that passes. Everything else is a cog too: effects, volume, speed, even the sound of a single note. One song cog swaps the others in and out, so in the end one big machine plays the whole song.
 
 ## What you can do
