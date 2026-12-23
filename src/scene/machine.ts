@@ -568,8 +568,9 @@ export class Machine {
   }
 
   private createTeeth(blocks: Block[], arcs: Arc[], heights: number[], width: number, thick: number, blockThick = thick): Rim {
+    // One mesh for all single teeth. A cog of long notes only has none, and then there is nothing to build.
     const box = roundedBox(blockThick, PEG, width, Math.min(0.06, width * 0.3))
-    const mesh = this.build('teeth', shape(box, -PEG / 2, PEG_TAPER), this.paint([1, 1, 1]))
+    const mesh = blocks.length ? this.build('teeth', shape(box, -PEG / 2, PEG_TAPER), this.paint([1, 1, 1])) : null
     const matrices = new Float32Array(blocks.length * 16)
     const bent = arcs.map(({ index, from, to }) => {
       const { geometry, write } = bentTooth(from, to, thick, heights[index])
@@ -583,7 +584,7 @@ export class Machine {
         const [c, s, r, z] = [Math.cos(angle), Math.sin(angle), 1 + hs[index], w / width]
         matrices.set([1, 0, 0, 0, 0, c, s, 0, 0, -s * z, c * z, 0, 0, c * r, s * r, 1], i * 16)
       })
-      if (blocks.length) setThinInstances(mesh, matrices, blocks.length)
+      if (mesh) setThinInstances(mesh, matrices, blocks.length)
       for (const b of bent) {
         b.write(b.positions, b.normals, hs[b.index])
         updateMeshPositions(this.gpu, b.mesh, b.positions)
@@ -591,16 +592,16 @@ export class Machine {
       }
     }
     write(heights)
-    if (blocks.length) {
+    if (mesh) {
       setThinInstanceColors(mesh, new Float32Array(blocks.length * 4).fill(1))
       addToScene(this.scene, mesh)
     }
     const paint = (index: number, color: RGB) => {
-      blocks.forEach((b, i) => b.index === index && setThinInstanceColor(mesh, i, ...color, 1))
+      if (mesh) blocks.forEach((b, i) => b.index === index && setThinInstanceColor(mesh, i, ...color, 1))
       for (const b of bent) if (b.index === index) repaint(b.material, color)
     }
     return {
-      meshes: [...(blocks.length ? [mesh] : []), ...bent.map((b) => b.mesh)],
+      meshes: [...(mesh ? [mesh] : []), ...bent.map((b) => b.mesh)],
       heights, targets: heights.slice(), write, paint, colors: heights.map(() => CREAM),
     }
   }
