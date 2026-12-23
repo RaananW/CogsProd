@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { engine } from '../audio/engine'
-import { isNoteCog, MAX_INSTRUMENTS, NOTE_NAMES, SCALES, SONG, type ScaleId } from '../model'
+import { isNoteCog, MAX_BPM, MAX_INSTRUMENTS, MIN_BPM, NOTE_NAMES, SCALES, SONG, type ScaleId } from '../model'
 import { onNotice } from '../notice'
 import {
   addPlace, changeSound, canRedo, canUndo, editProject, getState, isFull, openMachine, redo, undo, useStore,
@@ -57,7 +57,7 @@ function TopBar({ onAbout, onSongs }: { onAbout: () => void; onSongs: () => void
       <label className="control">
         Speed <LiveSpeed />
         <input
-          type="range" min="50" max="180" value={project.bpm}
+          type="range" min={MIN_BPM} max={MAX_BPM} value={project.bpm}
           onChange={(e) => editProject((p) => ({ ...p, bpm: +e.target.value }), 'bpm')}
         />
       </label>

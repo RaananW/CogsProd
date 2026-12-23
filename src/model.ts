@@ -3,6 +3,9 @@
 export const MAX_SEMI = 12
 /** Middle height: the original pitch on cogs that ignore the scale. */
 export const NATURAL_SEMI = 6
+/** The slowest and the fastest speed there is a slider position for, in beats per minute. */
+export const MIN_BPM = 50
+export const MAX_BPM = 180
 export const MAX_INSTRUMENTS = 16
 /** Effects and automation inside one instrument. */
 export const MAX_HELPERS = 8

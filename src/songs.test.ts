@@ -70,7 +70,7 @@ it('tells built-in songs from your own', () => {
     expect(isUntouched(p)).toBe(true)
     // One that was saved before songs had names is still the same song.
     expect(isUntouched({ ...p, id: p.places[0].id, name: 'My song' })).toBe(true)
-    expect(isUntouched({ ...p, bpm: p.bpm + 1 })).toBe(false)
+    expect(isUntouched({ ...p, bpm: p.bpm - 1 })).toBe(false)
   }
 })
 
