@@ -1,4 +1,4 @@
-# CogsProd plan
+# Cogsong plan
 
 A playful music maker where every instrument is a cog in a music box.
 

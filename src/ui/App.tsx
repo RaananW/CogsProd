@@ -44,7 +44,7 @@ function TopBar({ onAbout, onSongs }: { onAbout: () => void; onSongs: () => void
   const mode = useStore((s) => s.mode)
   return (
     <header className="topbar">
-      <h1>CogsProd</h1>
+      <h1>Cogsong</h1>
       <button className={`play${playing ? ' on' : loading ? ' loading' : ''}`} onClick={togglePlay} title="Space" aria-busy={loading}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           {loading ? <circle cx="12" cy="12" r="7.5" /> : playing ? <rect x="5" y="5" width="14" height="14" rx="3" /> : <path d="M8 4.8v14.4a1 1 0 0 0 1.5.9l11.6-7.2a1 1 0 0 0 0-1.8L9.5 3.9A1 1 0 0 0 8 4.8z" />}

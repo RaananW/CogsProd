@@ -1,4 +1,7 @@
-/** Sample files live in IndexedDB, so they are still there after a reload. */
+/**
+ * Sample files live in IndexedDB, so they are still there after a reload.
+ * The database keeps the app's first name, CogsProd, so the sounds people added under it are still found.
+ */
 const DB = 'cogsprod'
 const STORE = 'samples'
 

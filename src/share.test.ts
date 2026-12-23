@@ -90,7 +90,7 @@ it('refuses a file that is not a song, and leaves the machine alone', async () =
   expect(await openSongFile(file('{"hello":"world"}', 'notes.json'))).toBe(false)
   expect(opened).toEqual([])
   expect(kept).toEqual([])
-  expect(said).toEqual(['notes.json is not a song from CogsProd.'])
+  expect(said).toEqual(['notes.json is not a song from Cogsong.'])
 })
 
 it('tells a song file from a sound', () => {

@@ -20,14 +20,14 @@ function CreditItem({ credit, what }: { credit: Credit; what: string }) {
 /** Who made this, and whose work is in it. */
 export function About({ onClose }: { onClose: () => void }) {
   return (
-    <Dialog title="About CogsProd" onClose={onClose}>
+    <Dialog title="About Cogsong" onClose={onClose}>
       <div className="about">
         <p>A music machine where everything is a cog. Made by <Link to={AUTHOR.url}>{AUTHOR.name}</Link>. <Link to={CODE}>See the code on GitHub</Link>.</p>
         <h3>Recorded instruments</h3>
         <ul>
           {CATALOGS.map((c) => <CreditItem key={c.name} credit={c} what={list.format(c.sounds.map((id) => soundInfo(id).label))} />)}
         </ul>
-        <p>The recordings were shortened and adjusted for CogsProd. All other sounds are made by the app itself.</p>
+        <p>The recordings were shortened and adjusted for Cogsong. All other sounds are made by the app itself.</p>
         <h3>Built with</h3>
         <ul>
           {TOOLS.map((c) => <CreditItem key={c.name} credit={c} what={c.use} />)}

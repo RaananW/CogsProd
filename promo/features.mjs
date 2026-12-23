@@ -2,7 +2,7 @@ import { DRY, openStudio, SITE } from './studio.mjs'
 
 /** What the app can do, in about a minute and a half. */
 
-const s = await openStudio('cogsprod-features')
+const s = await openStudio('cogsong-features')
 const { page } = s
 const log = async (label) => DRY && console.log(label, JSON.stringify(await s.state()))
 
@@ -14,7 +14,7 @@ const control = (name) => page.locator('label.control').filter({ hasText: name }
 
 await s.zoom(1.5)
 await s.start()
-await s.card('CogsProd', 'Make music with cogs', 3)
+await s.card('Cogsong', 'Make music with cogs', 3)
 
 // The song plays, and the machine shows how it is made.
 await s.say('This machine plays music. Every instrument is a cog.')
@@ -144,5 +144,5 @@ await s.wait(2.6)
 await s.click(s.button('Close'))
 await s.click(s.button('Whole song'))
 await s.bars(1)
-await s.card('CogsProd', `Free and open source. Try it at ${SITE}`, 4)
+await s.card('Cogsong', `Free and open source. Try it at ${SITE}`, 4)
 await s.finish()

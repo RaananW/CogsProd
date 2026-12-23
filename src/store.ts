@@ -27,6 +27,7 @@ export interface State {
   loading: boolean
 }
 
+// The keys keep the app's first name, CogsProd, so the songs people saved under it are still found.
 const STORAGE_KEY = 'cogsprod.project.v3'
 const V2_KEY = 'cogsprod.project.v2'
 const V1_KEY = 'cogsprod.project.v1'
@@ -403,7 +404,7 @@ addEventListener('storage', (e) => {
     listeners.forEach((fn) => fn())
   } else if (e.key === STORAGE_KEY && e.newValue && !otherTab) {
     otherTab = true
-    notify('CogsProd is open in another tab as well. The tab that saves last keeps its song, so work in one of them.')
+    notify('Cogsong is open in another tab as well. The tab that saves last keeps its song, so work in one of them.')
   }
 })
 

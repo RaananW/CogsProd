@@ -1,12 +1,12 @@
 # Promo videos
 
-Scripts that record videos of CogsProd from the running app, with its sound, a visible pointer and captions.
+Scripts that record videos of Cogsong from the running app, with its sound, a visible pointer and captions.
 
 | Script | Video | About |
 |---|---|---|
-| `features.mjs` | `out/cogsprod-features.mp4` | What the app can do |
-| `songs.mjs` | `out/cogsprod-songs.mp4` | A few bars of each built-in song |
-| `long.mjs` | `out/cogsprod-build-a-part.mp4` | A new part for a song, built from an empty section |
+| `features.mjs` | `out/cogsong-features.mp4` | What the app can do |
+| `songs.mjs` | `out/cogsong-songs.mp4` | A few bars of each built-in song |
+| `long.mjs` | `out/cogsong-build-a-part.mp4` | A new part for a song, built from an empty section |
 
 Every video comes with an `.srt` file that holds the same captions with their times. The captions are also part of the picture.
 

@@ -63,7 +63,7 @@ export const isSongFile = (file: File) => file.type === 'application/json' || /\
 export async function openSongFile(file: File): Promise<boolean> {
   const read = file.size > MAX_BYTES ? null : readSongFile(await file.text().catch(() => ''))
   if (!read) {
-    notify(`${file.name.slice(0, 60)} is not a song from CogsProd.`)
+    notify(`${file.name.slice(0, 60)} is not a song from Cogsong.`)
     return false
   }
   const { project, lost } = await withSounds(read)

@@ -2,7 +2,7 @@ import { DRY, openStudio, SITE } from './studio.mjs'
 
 /** The long one: a new part for a song, built from an empty section, one cog at a time. */
 
-const s = await openStudio('cogsprod-build-a-part')
+const s = await openStudio('cogsong-build-a-part')
 const { page } = s
 const log = async (label) => {
   if (!DRY) return
@@ -22,7 +22,7 @@ await s.card('A music box you can rebuild', 'Let’s make a new part for a song,
 
 // What the machine is: a few bars of the first song, with a big change of cogs.
 await s.click(blocks().nth(5))
-await s.say('This is CogsProd. Every cog is an instrument, and every tooth is a note.')
+await s.say('This is Cogsong. Every cog is an instrument, and every tooth is a note.')
 await s.wait(1)
 await s.click('button.play')
 await s.playing()
@@ -181,5 +181,5 @@ await s.untilNextSection()
 await s.bars(0.4)
 await s.say('There it is: our part, in the song.')
 await s.bars(3)
-await s.card('CogsProd', `Free and open source. Build your own at ${SITE}`, 4.5)
+await s.card('Cogsong', `Free and open source. Build your own at ${SITE}`, 4.5)
 await s.finish()

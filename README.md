@@ -1,4 +1,4 @@
-# CogsProd
+# Cogsong
 
 A playful music maker for the browser, where every instrument is a cog.
 

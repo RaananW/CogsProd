@@ -36,12 +36,12 @@ const SONGS = [
   },
 ]
 
-const s = await openStudio('cogsprod-songs')
+const s = await openStudio('cogsong-songs')
 const { page } = s
 
 await s.zoom(1.5)
 await s.start()
-await s.card('Six songs to start from', 'They come with CogsProd. Take them apart, or make your own.', 3.5)
+await s.card('Six songs to start from', 'They come with Cogsong. Take them apart, or make your own.', 3.5)
 
 for (const [i, song] of SONGS.entries()) {
   if (i > 0) {
@@ -72,5 +72,5 @@ for (const [i, song] of SONGS.entries()) {
 await s.say('Open one, press Play, and start changing things.')
 await s.click('.song-button')
 await s.wait(2.6)
-await s.card('CogsProd', `Free and open source. Try it at ${SITE}`, 4)
+await s.card('Cogsong', `Free and open source. Try it at ${SITE}`, 4)
 await s.finish()
