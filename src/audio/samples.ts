@@ -17,6 +17,29 @@ export async function saveSample(id: string, data: ArrayBuffer): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite')
       tx.objectStore(STORE).put(data, id)
+      tx.oncomplete = () => {
+        // Ask the browser not to clear the file away when it runs short of room.
+        void navigator.storage?.persist?.().catch(() => {})
+        resolve()
+      }
+      tx.onabort = tx.onerror = () => reject(tx.error)
+    })
+  } finally {
+    db.close()
+  }
+}
+
+/** Throw away the sound files that no song needs any more. */
+export async function forgetSamplesExcept(keep: Set<string>): Promise<void> {
+  const db = await open()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite')
+      const store = tx.objectStore(STORE)
+      const request = store.getAllKeys()
+      request.onsuccess = () => {
+        for (const key of request.result) if (!keep.has(String(key))) store.delete(key)
+      }
       tx.oncomplete = () => resolve()
       tx.onabort = tx.onerror = () => reject(tx.error)
     })

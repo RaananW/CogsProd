@@ -5,6 +5,7 @@ import {
   type Cog, type InstrumentId, type Place, type Project, type Section, type SongTooth, type SoundId,
 } from './model'
 import { withSound } from './envelope'
+import { notify } from './notice'
 import { parseOldProject, parseProject } from './saved'
 import { isUntouched, SONGS } from './songs'
 
@@ -31,13 +32,35 @@ const V2_KEY = 'cogsprod.project.v2'
 const V1_KEY = 'cogsprod.project.v1'
 const UNDO_LIMIT = 100
 
+/** A saved song that could not be read is put here as it was, before a new one takes its place. */
+const UNREADABLE_KEY = 'cogsprod.project.unreadable'
+/** False when something was saved that could not be read. */
+let readable = true
+
 function load(): Project {
-  try {
-    const read = (key: string) => JSON.parse(localStorage.getItem(key) ?? 'null')
-    return parseProject(read(STORAGE_KEY)) ?? parseProject(read(V2_KEY)) ?? parseOldProject(read(V1_KEY)) ?? SONGS[0].make()
-  } catch {
-    return SONGS[0].make()
+  const saved: [key: string, parse: (raw: unknown) => Project | null][] =
+    [[STORAGE_KEY, parseProject], [V2_KEY, parseProject], [V1_KEY, parseOldProject]]
+  // Each on its own: one that is broken doesn't hide an older one that is fine.
+  for (const [key, parse] of saved) {
+    let text: string | null = null
+    try {
+      text = localStorage.getItem(key)
+      const project = text === null ? null : parse(JSON.parse(text))
+      if (project) return project
+    } catch {
+      // Storage is blocked, or what is in it isn't a song. The next one may be.
+    }
+    if (text && readable) {
+      readable = false
+      try {
+        localStorage.setItem(UNREADABLE_KEY, text)
+      } catch {
+        // No room for the copy.
+      }
+      notify('Your last song could not be read, so the machine starts with another one.')
+    }
   }
+  return SONGS[0].make()
 }
 
 const firstView = (project: Project) => ({
@@ -56,13 +79,17 @@ let lastKey: string | undefined
 const listeners = new Set<() => void>()
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
+let saveFailed = false
 function save() {
   clearTimeout(saveTimer)
   saveTimer = undefined
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.project))
+    saveFailed = false
   } catch {
-    // Storage is full or blocked. The app still works, it just won't remember.
+    // Storage is full or blocked. The app still works, it just won't remember. Say so once, not after every edit.
+    if (!saveFailed) notify('This browser can’t save your song right now. It stays here until you close the page.')
+    saveFailed = true
   }
 }
 addEventListener('pagehide', () => saveTimer && save())
@@ -360,9 +387,34 @@ function setKept(next: KeptSong[]) {
   kept = next
   try {
     localStorage.setItem(KEPT_KEY, JSON.stringify(kept))
+    // Ask the browser not to clear these away when it runs short of room.
+    void navigator.storage?.persist?.().catch(() => {})
   } catch {
     // Storage is full or blocked. Undo still brings it back.
+    notify('This browser has no room to keep your songs. In Songs, delete one you no longer need.')
   }
+}
+
+let otherTab = false
+addEventListener('storage', (e) => {
+  if (e.key === KEPT_KEY) {
+    // Another tab put a song aside or deleted one. Take its list, or saving ours would undo that.
+    kept = loadKept()
+    listeners.forEach((fn) => fn())
+  } else if (e.key === STORAGE_KEY && e.newValue && !otherTab) {
+    otherTab = true
+    notify('CogsProd is open in another tab as well. The tab that saves last keeps its song, so work in one of them.')
+  }
+})
+
+/**
+ * The sound files that a song still needs: the one on the machine, with its undo steps, and those
+ * put aside. Null when a saved song could not be read, because then nobody knows what it needed.
+ */
+export function samplesInUse(): Set<string> | null {
+  if (!readable) return null
+  const projects = [state.project, ...past, ...future, ...kept.map((k) => k.project)]
+  return new Set(projects.flatMap((p) => p.places.flatMap((place) => place.sample?.id ?? [])))
 }
 
 /** Open another song. The one on the machine is put aside, unless it is a built-in one without changes. */
