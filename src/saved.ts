@@ -2,7 +2,7 @@ import { heightAt } from './automation'
 import { isNatural } from './envelope'
 import {
   isAudible, isEffect, isInstrument, isNoteCog, isSound, makeCog, makeNoteCog, NOTE_COGS, soundOf, makePlace, makeSection, MAX_SEMI, NATURAL_SEMI, naturalNote, newId, partsIn, SCALES, SONG,
-  MAX_LENGTH, songBars, speedFactor,
+  MAX_LENGTH, MAX_NAME, songBars, speedFactor, UNNAMED,
   type Cog, type InstrumentId, type NoteCogId, type Place, type Project, type SoundId, type Tooth,
 } from './model'
 
@@ -52,7 +52,13 @@ export function parseProject(raw: unknown): Project | null {
   const known = new Set(sections.map((s) => s.id))
   const song = p.song.filter((t) => known.has(t.section) && Number.isInteger(t.bars) && t.bars > 0 && t.bars <= MAX_LENGTH)
   if (!song.length) song.push({ id: newId(), section: sections[0].id, bars: 4 })
-  return regroup({ ...p, sections, song, loopSong: p.loopSong !== false })
+  return regroup({ ...p, ...identity(p), sections, song, loopSong: p.loopSong !== false })
+}
+
+/** Songs had no id or name at first. The first place stood for the song then, so its id goes on doing that. */
+function identity(p: Pick<Project, 'id' | 'name' | 'places'>): Pick<Project, 'id' | 'name'> {
+  const name = typeof p.name === 'string' ? p.name.trim().slice(0, MAX_NAME) : ''
+  return { id: typeof p.id === 'string' && p.id ? p.id : (p.places[0]?.id ?? newId()), name: name || UNNAMED }
 }
 
 /**
@@ -128,6 +134,7 @@ export function parseOldProject(raw: unknown): Project | null {
   const cogs = old.cogs.map(({ id, teeth, octave, bars }) => ({ id: newId(), place: id, teeth, octave, bars }))
   const section = makeSection([], { name: 'Verse', cogs: Object.fromEntries(cogs.map((c) => [c.place, c.id])) })
   return regroup({
+    ...identity({ id: '', name: '', places }),
     bpm: old.bpm, root: old.root, scale: old.scale, volume: old.volume,
     places, cogs, sections: [section],
     song: [{ id: newId(), section: section.id, bars: 4 }], loopSong: true,

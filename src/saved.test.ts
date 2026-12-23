@@ -12,6 +12,14 @@ describe('storage', () => {
     expect(parseProject({ ...p, sections: [] })).toBeNull()
     expect(parseProject({ ...p, cogs: [{ ...p.cogs[0], teeth: [99] }] })).toBeNull()
   })
+  it('gives a song from before names an id and a name', () => {
+    const { id: _, name: __, ...old } = starterProject()
+    const p = parseProject(JSON.parse(JSON.stringify(old)))!
+    // The first place used to stand for the song, so songs that were put aside are still told apart.
+    expect(p).toMatchObject({ id: old.places[0].id, name: 'My song' })
+    expect(parseProject({ ...p, name: `  ${'x'.repeat(60)}` })!.name).toBe('x'.repeat(40))
+    expect(parseProject({ ...p, name: 7 })!.name).toBe('My song')
+  })
   it('repairs links that lead nowhere', () => {
     const p = starterProject()
     const lost = p.places[5].id

@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import { MAX_NAME, UNNAMED } from '../model'
+import { SONGS } from '../songs'
+import { deleteKept, renameProject, useKeptSongs, useStore } from '../store'
+import { openSong } from '../transport'
+import { Dialog } from './Dialog'
+
+const when = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+
+/** Name the song on the machine, open another one, or throw away one of your own. */
+export function Songs({ onClose }: { onClose: () => void }) {
+  const project = useStore((s) => s.project)
+  // The song on the machine is listed above, not as it was when it was last put aside.
+  const mine = useKeptSongs().filter((k) => k.id !== project.id)
+  const [doomed, setDoomed] = useState<string | null>(null)
+  const open = (next: typeof project) => {
+    openSong(next)
+    onClose()
+  }
+  return (
+    <Dialog title="Songs" onClose={onClose}>
+      <section>
+        <h3>On the machine now</h3>
+        <label className="song-name">
+          <span className="field-label">Name</span>
+          <input
+            value={project.name}
+            maxLength={MAX_NAME}
+            onChange={(e) => renameProject(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            onBlur={() => renameProject(project.name.trim() || UNNAMED)}
+          />
+        </label>
+      </section>
+      <section>
+        <h3>Your songs</h3>
+        {mine.length === 0 && <p className="shelf-note">A song you changed is kept here when you open another one.</p>}
+        <ul className="song-list">
+          {mine.map((k) => (
+            <li key={k.id}>
+              <button className="part" onClick={() => open(k.project)}>
+                <span>
+                  <strong>{k.project.name}</strong>
+                  <small>Put aside {when.format(k.time)}</small>
+                </span>
+              </button>
+              {doomed === k.id ? (
+                <>
+                  <button className="btn danger" onClick={() => deleteKept(k.id)}>Delete for good</button>
+                  <button className="btn" onClick={() => setDoomed(null)}>Keep</button>
+                </>
+              ) : (
+                <button className="btn danger" aria-label={`Delete ${k.project.name}`} onClick={() => setDoomed(k.id)}>Delete</button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h3>Built in</h3>
+        <div className="shelf-row">
+          {SONGS.map((s) => (
+            <button key={s.id} className="part song" onClick={() => open(s.make())}>
+              <strong>{s.label}</strong>
+            </button>
+          ))}
+        </div>
+      </section>
+    </Dialog>
+  )
+}

@@ -1,4 +1,4 @@
-import { starterProject, type Project } from './model'
+import { newId, starterProject, type Project } from './model'
 import { parseProject } from './saved'
 import { clockworkGarden } from './songs/garden'
 import { korobeiniki } from './songs/korobeiniki'
@@ -14,11 +14,12 @@ export const SONGS = [
   { id: 'korobeiniki', label: 'Korobeiniki (Tetris theme)', make: korobeiniki },
   { id: 'mountainking', label: 'In the Hall of the Mountain King', make: mountainKing },
   { id: 'saints', label: 'When the Saints Go Marching In', make: saints },
-]
+  // Every copy is a song of its own, called what the list calls it.
+].map(({ id, label, make }) => ({ id, label, make: (): Project => ({ ...make(), id: newId(), name: label }) }))
 
-/** The same for two songs that differ only in their ids. */
+/** The same for two songs that differ only in their ids and their name. */
 function looks(project: Project): string {
-  const clean = parseProject(JSON.parse(JSON.stringify(project)))!
+  const clean = { ...parseProject(JSON.parse(JSON.stringify(project)))!, id: '', name: '' }
   const ids = [clean.places, clean.cogs, clean.sections, clean.song].flatMap((list) => list.map((x) => x.id))
   return ids.reduce((text, id, i) => text.replaceAll(id, `#${i}#`), JSON.stringify(clean))
 }

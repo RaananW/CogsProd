@@ -475,7 +475,7 @@ export class Machine {
 
   /** Which machine of which song is open. */
   private get machineId() {
-    return `${this.state.project.places[0]?.id}/${this.open}`
+    return `${this.state.project.id}/${this.open}`
   }
 
   /** Have all cogs of this machine ready: those on the axle, and those in storage. */

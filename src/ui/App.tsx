@@ -2,10 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { engine } from '../audio/engine'
 import { isNoteCog, MAX_INSTRUMENTS, NOTE_NAMES, SCALES, SONG, type ScaleId } from '../model'
 import {
-  addPlace, changeSound, canRedo, canUndo, editProject, getState, isFull, keptSongs, openMachine, redo, undo, useStore,
+  addPlace, changeSound, canRedo, canUndo, editProject, getState, isFull, openMachine, redo, undo, useStore,
 } from '../store'
-import { SONGS } from '../songs'
-import { chooseMode, goBack, openSong, togglePlay } from '../transport'
+import { chooseMode, goBack, togglePlay } from '../transport'
 import { About } from './About'
 import { Bench } from './Bench'
 import { MachineView } from './MachineView'
@@ -14,6 +13,7 @@ import { Rack } from './Rack'
 import { SectionBench } from './SectionBench'
 import { Shelf } from './Shelf'
 import { SongBench } from './SongBench'
+import { Songs } from './Songs'
 import { SectionTabs, SongStrip } from './Timeline'
 
 const cannotPlay = (file: File) => `${file.name} can’t be played. Try a WAV, MP3 or OGG file.`
@@ -35,33 +35,7 @@ function LiveSpeed() {
   return <output ref={out} />
 }
 
-const when = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
-
-/** Open a song that comes with the app, or one of your own that was put aside. */
-function SongMenu() {
-  const mine = keptSongs()
-  return (
-    <select
-      className="btn" aria-label="Open a song" value=""
-      onChange={(e) => {
-        const project = SONGS.find((s) => s.id === e.target.value)?.make() ?? mine.find((k) => k.id === e.target.value)?.project
-        if (project) openSong(project)
-      }}
-    >
-      <option value="" hidden>Open a song</option>
-      <optgroup label="Built in">
-        {SONGS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-      </optgroup>
-      {mine.length > 0 && (
-        <optgroup label="Your songs">
-          {mine.map((k) => <option key={k.id} value={k.id}>Put aside {when.format(k.time)}</option>)}
-        </optgroup>
-      )}
-    </select>
-  )
-}
-
-function TopBar({ onAbout }: { onAbout: () => void }) {
+function TopBar({ onAbout, onSongs }: { onAbout: () => void; onSongs: () => void }) {
   const project = useStore((s) => s.project)
   const playing = useStore((s) => s.playing)
   const mode = useStore((s) => s.mode)
@@ -107,7 +81,9 @@ function TopBar({ onAbout }: { onAbout: () => void }) {
       <div className="topbar-end">
         <button className="btn" onClick={undo} disabled={!canUndo()} title="Ctrl+Z">Undo</button>
         <button className="btn" onClick={redo} disabled={!canRedo()} title="Ctrl+Shift+Z">Redo</button>
-        <SongMenu />
+        <button className="btn song-button" title="Open, name or delete songs" onClick={onSongs}>
+          <span>{project.name}</span>
+        </button>
         <button className="btn" onClick={onAbout}>About</button>
       </div>
     </header>
@@ -121,6 +97,7 @@ export function App() {
   const selected = places.find((p) => p.id === selectedId)
   const [shelf, setShelf] = useState<'add' | 'swap' | null>(null)
   const [about, setAbout] = useState(false)
+  const [songs, setSongs] = useState(false)
   const [dropping, setDropping] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -211,7 +188,7 @@ export function App() {
 
   return (
     <div className="app">
-      <TopBar onAbout={() => setAbout(true)} />
+      <TopBar onAbout={() => setAbout(true)} onSongs={() => setSongs(true)} />
       <main>
         <MachineView />
         <SectionTabs />
@@ -221,6 +198,7 @@ export function App() {
       {open === null ? <SectionBench /> : selectedId === SONG ? <SongBench /> : isNoteCog(selected!.sound) ? <NoteBench key={selectedId} place={selected!} /> : <Bench key={selectedId} place={selected!} onChangeSound={() => setShelf('swap')} />}
       {shelf && <Shelf swap={shelf === 'swap'} onClose={() => setShelf(null)} onSampleFiles={(files) => void (shelf === 'swap' ? files[0] && swapSample(files[0]) : addSamples(files))} />}
       {about && <About onClose={() => setAbout(false)} />}
+      {songs && <Songs onClose={() => setSongs(false)} />}
       {dropping && <div className="drop">Drop to make a sample cog</div>}
       <div className="toast" role="status">{message && <p>{message}</p>}</div>
     </div>

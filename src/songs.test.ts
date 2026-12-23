@@ -63,9 +63,13 @@ it('plays When the Saints Go Marching In as it is written', () => {
 })
 
 it('tells built-in songs from your own', () => {
-  for (const { make } of SONGS) {
+  for (const { make, label } of SONGS) {
     const p = make()
+    expect(p.name).toBe(label)
+    expect(make().id).not.toBe(p.id)
     expect(isUntouched(p)).toBe(true)
+    // One that was saved before songs had names is still the same song.
+    expect(isUntouched({ ...p, id: p.places[0].id, name: 'My song' })).toBe(true)
     expect(isUntouched({ ...p, bpm: p.bpm + 1 })).toBe(false)
   }
 })

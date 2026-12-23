@@ -75,7 +75,7 @@ So a new cog goes in the machine of the thing it changes, never next to things i
 - 21 recorded instruments (kick, snare, clap, hat, tom, shaker, conga, piano, strings, flute, harp, upright bass, glockenspiel, concert marimba, guitar, electric bass, vibraphone, kalimba, trumpet, clarinet, tenor sax) and 11 made of waves and noise (seven melodic, four electronic drums), 5 effects, 3 kinds of automation, 3 sound cogs per instrument, sample cogs from audio files
 - Cog sizes from 3 to 32 teeth, up to 16 instruments with 8 helpers each, 8 sections and 32 parts in a song
 - Six built-in songs: The machine wakes up (the first one people see), Clockwork garden, a simple tune, Korobeiniki (the folk song from Tetris), In the Hall of the Mountain King, and When the Saints Go Marching In. The famous ones are old enough to be free for everyone
-- Opening another song puts your own aside, so you can come back to it
+- Every song has a name. Opening another song puts your own aside, so you can come back to it, until you delete it
 - **Change sound** gives an instrument another sound and keeps its cogs, effects and the note cogs you shaped yourself
 - Tempo, key, scale, volume, mute, solo, undo and redo
 - Autosave in the browser, samples included

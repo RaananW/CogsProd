@@ -83,7 +83,9 @@ select {
   background: var(--cream);
   font-weight: 500;
 }
-select.btn { width: 9.2em; padding-right: 4px; cursor: pointer; }
+.song-button { display: inline-flex; align-items: baseline; gap: 6px; max-width: 13em; }
+.song-button span { overflow: hidden; text-overflow: ellipsis; }
+.song-button::after { content: '▾'; flex: none; color: var(--ink-soft); }
 input[type='range'] { accent-color: var(--red); min-width: 0; }
 
 main { grid-area: main; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
@@ -318,6 +320,13 @@ main { grid-area: main; display: flex; flex-direction: column; min-height: 0; mi
 .about li small { color: var(--ink-soft); font-size: 0.9rem; }
 .about a { color: var(--red-dark); text-underline-offset: 3px; }
 .about a:hover { text-decoration-thickness: 2px; }
+.song-name { display: flex; align-items: center; gap: 10px; }
+.song-name input { flex: 1; min-width: 0; padding: 7px 10px; border: 0; border-radius: 9px; background: var(--cream); font-size: 1.15rem; font-weight: 600; }
+.song-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.song-list li { display: flex; align-items: center; gap: 8px; }
+.song-list .part { flex: 1; min-width: 0; padding: 8px 12px; }
+.song-list small { display: block; }
+.part.song { padding: 12px; }
 .shelf-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
 .part { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; text-align: left; cursor: pointer; }
 .part.wide { width: fit-content; padding-right: 18px; }
@@ -351,7 +360,7 @@ main { grid-area: main; display: flex; flex-direction: column; min-height: 0; mi
   .bench { box-shadow: inset 0 6px 0 var(--birch-dark); overflow: visible; }
   .topbar { padding: 12px 16px 6px; gap: 10px 14px; }
   .topbar-end { margin-left: 0; }
-  .topbar-end select.btn { width: 7.9em; }
+  .song-button { max-width: 9em; }
   .rack { padding: 8px 16px 12px; }
   .tabs { padding: 0 16px; }
   .strip { margin: 0 16px 18px; }

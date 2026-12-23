@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import {
-  cogsOf, instrumentOf, isEffect, isInstrument, makeCog, makeNoteCog, makePlace, makeSection, MAX_HELPERS, MAX_INSTRUMENTS, MAX_SECTIONS, MAX_SONG, newId, NOTE_COGS,
+  cogsOf, instrumentOf, isEffect, isInstrument, makeCog, makeNoteCog, makePlace, makeSection, MAX_HELPERS, MAX_INSTRUMENTS, MAX_NAME, MAX_SECTIONS, MAX_SONG, newId, NOTE_COGS,
   placesIn, SONG, soundOf,
   type Cog, type InstrumentId, type Place, type Project, type Section, type SongTooth, type SoundId,
 } from './model'
@@ -304,41 +304,53 @@ export function removeTooth(id: string) {
 
 /** A song of your own that made way for another one. */
 export interface KeptSong {
-  /** The id of its first cog place. It stays the same while you work on a song. */
+  /** The id of the song. */
   id: string
   /** When it was put aside, in milliseconds. */
   time: number
   project: Project
 }
 const KEPT_KEY = 'cogsprod.songs.v1'
-const MAX_KEPT = 12
 
 function loadKept(): KeptSong[] {
   try {
     const list = JSON.parse(localStorage.getItem(KEPT_KEY) ?? '[]') as KeptSong[]
     return list.flatMap((k) => {
       const project = parseProject(k.project)
-      return project && typeof k.id === 'string' && Number.isFinite(k.time) ? [{ ...k, project }] : []
+      return project && Number.isFinite(k.time) ? [{ id: project.id, time: k.time, project }] : []
     })
   } catch {
     return []
   }
 }
 let kept = loadKept()
-/** Your own songs that were put aside, newest first. */
+/** Your own songs that were put aside, newest first. The one on the machine can be among them, as it was then. */
 export const keptSongs = () => kept
+export const useKeptSongs = () => useSyncExternalStore(subscribe, keptSongs)
+
+function setKept(next: KeptSong[]) {
+  kept = next
+  try {
+    localStorage.setItem(KEPT_KEY, JSON.stringify(kept))
+  } catch {
+    // Storage is full or blocked. Undo still brings it back.
+  }
+}
 
 /** Open another song. The one on the machine is put aside, unless it is a built-in one without changes. */
 export function openProject(project: Project) {
   const now = state.project
-  const id = now.places[0]?.id
-  if (id && !isUntouched(now)) {
-    kept = [{ id, time: Date.now(), project: now }, ...kept.filter((k) => k.id !== id)].slice(0, MAX_KEPT)
-    try {
-      localStorage.setItem(KEPT_KEY, JSON.stringify(kept))
-    } catch {
-      // Storage is full or blocked. Undo still brings it back.
-    }
-  }
+  // Every song is kept, however many there are. They only go when you delete them.
+  if (!isUntouched(now)) setKept([{ id: now.id, time: Date.now(), project: now }, ...kept.filter((k) => k.id !== now.id)])
   editProject(() => project, undefined, firstView(project))
 }
+
+/** Throw away a song that was put aside. This can't be undone. */
+export function deleteKept(id: string) {
+  setKept(kept.filter((k) => k.id !== id))
+  listeners.forEach((fn) => fn())
+}
+
+/** Call the song on the machine something else. */
+export const renameProject = (name: string) =>
+  editProject((p) => (p.name === name ? p : { ...p, name: name.slice(0, MAX_NAME) }), 'song-name')

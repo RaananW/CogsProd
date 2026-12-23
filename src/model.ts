@@ -168,7 +168,14 @@ export interface SongTooth {
   bars: number
 }
 
+/** What a song is called until you name it. */
+export const UNNAMED = 'My song'
+export const MAX_NAME = 40
+
 export interface Project {
+  /** Stays the same for as long as the song lives, whatever is changed in it. */
+  id: string
+  name: string
   bpm: number
   root: number
   scale: ScaleId
@@ -603,6 +610,8 @@ export function starterProject(): Project {
   const tooth = (section: string, bars: number): SongTooth => ({ id: newId(), section, bars })
   const sounds = [kick, clap, hat, bass, chimes].flatMap((p) => NOTE_COGS.map((kind) => makeNoteCog(kind, p)))
   return {
+    id: newId(),
+    name: 'Simple tune',
     bpm: 104,
     root: 0,
     scale: 'happy',
