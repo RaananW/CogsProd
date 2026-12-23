@@ -105,7 +105,13 @@ So a new cog goes in the machine of the thing it changes, never next to things i
 | `src/notice.ts` | Short messages for the page to show, from any part of the app |
 | `src/audio/` | Clock, voices, recorded instruments, effects and samples (Web Audio) |
 | `scripts/recordings.mjs` | Makes the recorded instruments from free sample libraries |
-| `src/scene/machine.ts` | The 3D machine (Babylon Lite, needs WebGPU) |
+| `src/scene/machine.ts` | The 3D machine (Babylon Lite, needs WebGPU): what is on the axle and in storage, and how it moves |
+| `src/scene/workshop.ts` | The sizes and colours all parts share, and what makes their meshes and materials |
+| `src/scene/cogviews.ts` | The cogs, the song cog, and the hammers and rods, as meshes |
+| `src/scene/rims.ts` | The teeth and smooth shapes around a cog |
+| `src/scene/stand.ts` | The wooden stand of the storage, and the claws |
+| `src/scene/frame.ts` | The wooden frame, the camera, and the view that shows all of it |
+| `src/scene/pick.ts` | Which cog is under the pointer |
 | `src/scene/swap.ts` | When each cog rides during a change of section |
 | `src/scene/storage.ts` | The slots of the storage, and the way from the axle to a slot |
 | `src/scene/view.ts` | Where the camera has to be to see everything |
