@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import {
-  cogsOf, instrumentOf, isEffect, isInstrument, makeCog, makeNoteCog, makePlace, makeSection, MAX_HELPERS, MAX_INSTRUMENTS, MAX_NAME, MAX_SECTIONS, MAX_SONG, newId, NOTE_COGS,
+  cogsOf, instrumentOf, isEffect, isInstrument, makeCog, makeNoteCog, makePlace, makeSection, MAX_COGS, MAX_HELPERS, MAX_INSTRUMENTS, MAX_NAME, MAX_SECTIONS, MAX_SONG, newId, NOTE_COGS,
   placesIn, SONG, soundOf,
   type Cog, type InstrumentId, type Place, type Project, type Section, type SongTooth, type SoundId,
 } from './model'
@@ -226,7 +226,7 @@ export const putCog = (placeId: string, cogId: string | null) =>
 export function addBlankCog(placeId: string) {
   const { project } = state
   const place = project.places.find((x) => x.id === placeId)
-  if (!place || cogsOf(project, placeId).length >= 26) return
+  if (!place || cogsOf(project, placeId).length >= MAX_COGS) return
   const cog = makeCog(place)
   editProject((p) => ({ ...p, cogs: [...p.cogs, cog] }), 'new-cog')
   // One undo step takes back both.
@@ -239,13 +239,26 @@ export function addCog(placeId: string) {
   editProject((p) => {
     const place = p.places.find((x) => x.id === placeId)
     const section = p.sections.find((s) => s.id === state.sectionId)
-    if (!place || !section || cogsOf(p, placeId).length >= 26) return p
+    if (!place || !section || cogsOf(p, placeId).length >= MAX_COGS) return p
     const current = p.cogs.find((c) => c.id === section.cogs[placeId])
     const cog = current ? { ...current, id: newId() } : makeCog(place)
     return {
       ...p,
       cogs: [...p.cogs, cog],
       sections: editItem(p.sections, section.id, (s) => wear(s, placeId, cog.id)),
+    }
+  })
+}
+
+/** Throw a cog away. Sections that held it have none for its place after that. A place keeps at least one cog. */
+export function removeCog(cogId: string) {
+  editProject((p) => {
+    const cog = p.cogs.find((c) => c.id === cogId)
+    if (!cog || cogsOf(p, cog.place).length < 2) return p
+    return {
+      ...p,
+      cogs: p.cogs.filter((c) => c !== cog),
+      sections: p.sections.map((s) => (s.cogs[cog.place] === cogId ? wear(s, cog.place, null) : s)),
     }
   })
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import {
-  barsLabel, cogLetter, cogsOf, isInstrument, joinPart, MAX_SONG, placeName, SECTION_COLORS, songBars,
+  barsLabel, cogLetter, cogsOf, isInstrument, joinPart, MAX_COGS, MAX_SONG, placeName, SECTION_COLORS, songBars,
 } from '../model'
 import { addBlankCog, addTooth, copySection, editPlace, editSection, putCog, removeSection, useStore } from '../store'
 import { isNew, openWith } from '../transport'
@@ -62,7 +62,8 @@ export function SectionBench() {
                   </button>
                 ))}
                 <button
-                  className="new-cog" title={`Draw a new cog for ${label}`}
+                  className="new-cog" disabled={cogsOf(project, place.id).length >= MAX_COGS}
+                  title={cogsOf(project, place.id).length >= MAX_COGS ? `There is room for ${MAX_COGS} cogs. Delete one to make another.` : `Draw a new cog for ${label}`}
                   onClick={() => {
                     addBlankCog(place.id)
                     openWith(place.id)

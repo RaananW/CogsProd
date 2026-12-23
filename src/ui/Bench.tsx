@@ -1,10 +1,10 @@
 import {
-  canBeSmooth, COG_SIZES, cogLetter, cogsOf, CURVES, curveTeeth, isAutomation, isInstrument, OCTAVES, partAt, placeName,
+  canBeSmooth, COG_SIZES, cogLetter, cogsOf, CURVES, curveTeeth, isAutomation, isInstrument, MAX_COGS, OCTAVES, partAt, placeName,
   resampleTeeth, resizeNotes, SLOW_TURN_BARS, SONG, soundInfo, TURN_BARS, barsLabel,
   type Place,
 } from '../model'
 import { chooseMode } from '../transport'
-import { addCog, editCog, editPlace, putCog, removePlace, useStore } from '../store'
+import { addCog, editCog, editPlace, putCog, removeCog, removePlace, useStore } from '../store'
 import { Choice } from './Choice'
 import { CogEditor } from './CogEditor'
 
@@ -67,9 +67,19 @@ export function Bench({ place, onChangeSound }: { place: Place; onChangeSound: (
           value={cog?.id ?? null}
           onPick={(id) => putCog(place.id, id)}
         >
-          <button className="new-cog" onClick={() => addCog(place.id)}>{cog ? '+ Copy' : '+ New'}</button>
+          <button
+            className="new-cog" disabled={cogs.length >= MAX_COGS} onClick={() => addCog(place.id)}
+            title={cogs.length >= MAX_COGS ? `There is room for ${MAX_COGS} cogs. Delete one to make another.` : undefined}
+          >
+            {cog ? '+ Copy' : '+ New'}
+          </button>
         </Choice>
         {alsoIn.length > 0 && <p>Also in {names}, so changes show up there too. Copy it to change only {section.name}.</p>}
+        {cog && cogs.length > 1 && (
+          <button className="btn danger" title={alsoIn.length ? `It goes from ${names} too` : undefined} onClick={() => removeCog(cog.id)}>
+            Delete cog {cogLetter(project, cog)}
+          </button>
+        )}
       </div>}
 
       {part ? (

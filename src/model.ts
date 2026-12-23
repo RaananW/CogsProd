@@ -6,6 +6,8 @@ export const NATURAL_SEMI = 6
 export const MAX_INSTRUMENTS = 16
 /** Effects and automation inside one instrument. */
 export const MAX_HELPERS = 8
+/** Cogs of one place. They are called A to Z. */
+export const MAX_COGS = 26
 export const MAX_SECTIONS = 8
 export const MAX_SONG = 32
 export const COG_SIZES = [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 24, 32]
