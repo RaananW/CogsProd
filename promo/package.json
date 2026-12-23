@@ -1,0 +1,9 @@
+{
+  "name": "cogsprod-promo",
+  "private": true,
+  "type": "module",
+  "description": "Records the promo videos of CogsProd from the running app.",
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}
