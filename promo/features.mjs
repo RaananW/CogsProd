@@ -145,6 +145,8 @@ await s.wait(2.6)
 // Take the song out of the browser: as sound, or as a file that opens again.
 await s.say('Done? Save the song as an MP3, and play it anywhere.')
 await s.click(s.button('Save as MP3'))
+await s.wait(6)
+await s.say('The app plays the whole song through, much faster than you can listen.')
 await s.saved()
 await s.wait(0.6)
 await s.say('Or save it as a song file, and send it to a friend.')
