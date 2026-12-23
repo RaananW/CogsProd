@@ -2,6 +2,7 @@
  * How cogs are changed, in beats around the moment the new section starts (0). They go one after the
  * other, from left to right:
  *
+ *   first claw … 0  the lever of the song cog is up
  *   −1.7 … −0.3   the old cogs leave the axle for the storage
  *   −1.15 … −0.45 the machine grows or shrinks to fit the new cogs
  *   −1.3 … 0      the new cogs come, and the last one lands on the first beat
@@ -41,6 +42,11 @@ export function cascade(outs: string[], ins: string[]): Map<string, Ride> {
     return ids.map((id, i): [string, Ride] => [id, { leaves, start: last - spread + (ids.length > 1 ? (spread * i) / (ids.length - 1) : 0) }])
   }
   return new Map([...line(outs, LAST_OUT, true), ...line(ins, -CARRY, false)])
+}
+
+/** The beat on which the first claw sets off. Null when no cog rides. */
+export function firstReach(rides: Map<string, Ride>): number | null {
+  return rides.size ? Math.min(...[...rides.values()].map((r) => r.start)) - GRIP : null
 }
 
 /** Where a cog is on its ride: 0 on the axle, 1 in storage. */

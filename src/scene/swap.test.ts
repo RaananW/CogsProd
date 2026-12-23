@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { SONGS } from '../songs'
 import { ride, standFor, STORED, storedParts } from './storage'
-import { CARRY, cascade, DONE, gripAt, REACH, roomTravel, travelAt } from './swap'
+import { CARRY, cascade, DONE, firstReach, gripAt, REACH, roomTravel, travelAt } from './swap'
 import { viewOf } from './view'
 
 const ids = (n: number, name: string) => Array.from({ length: n }, (_, i) => name + i)
@@ -10,6 +10,11 @@ it('changes cogs one after the other, and has them all in on the first beat', ()
   for (const [outs, ins] of [[1, 1], [0, 3], [3, 0], [9, 9], [16, 16]]) {
     const rides = cascade(ids(outs, 'out'), ids(ins, 'in'))
     expect(rides.size).toBe(outs + ins)
+    // The first claw is still all the way up when it sets off, and no claw moves before it.
+    const first = firstReach(rides)!
+    expect(first).toBeGreaterThanOrEqual(REACH)
+    for (const r of rides.values()) expect(gripAt(r, first)).toBe(1)
+    expect([...rides.values()].some((r) => gripAt(r, first + 0.05) < 1)).toBe(true)
     for (const [id, r] of rides) {
       expect(gripAt(r, REACH)).toBe(1)
       expect(gripAt(r, DONE)).toBe(1)
@@ -21,6 +26,9 @@ it('changes cogs one after the other, and has them all in on the first beat', ()
       if (r.leaves) expect(travelAt(r, -0.75)).toBeGreaterThan(0.35)
     }
   }
+})
+it('has no first claw when no cog changes', () => {
+  expect(firstReach(cascade([], []))).toBeNull()
 })
 it('carries a cog from the axle to its slot without jumps', () => {
   const slot = { x: -3, y: 2, z: 6 }

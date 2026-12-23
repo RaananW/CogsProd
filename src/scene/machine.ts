@@ -17,10 +17,10 @@ import { buildFrame, createCamera, frameMeshes, frameView, placeFrame, type Fram
 import { disc } from './geometry'
 import { discAt, type Disc } from './pick'
 import { flash, growRim } from './rims'
-import { leverAt, SECTION_RIM } from './songcog'
+import { leverAt, SECTION_RIM, songTurn } from './songcog'
 import { buildStorage, createClaw, showStorage, type Storage } from './stand'
 import { ride, standFor, storedParts, type Stand } from './storage'
-import { cascade, DONE, ease, gripAt, REACH, roomTravel, travelAt, type Ride } from './swap'
+import { cascade, DONE, ease, firstReach, gripAt, REACH, roomTravel, travelAt, type Ride } from './swap'
 import type { View } from './view'
 import {
   approach, AWAY, BEAM_Y, FLOOR, FOOT, GREY, HAMMER_Y, lifted, mix, put, repaint, rgb, show, SONG_ROOM, SONG_SIZE, SPACING, turn, Workshop,
@@ -54,6 +54,8 @@ export class Machine {
   private songMover: Mover = { wanted: true, inside: true, move: null, wait: 0 }
   private lever!: Mesh
   private leverHeight = SECTION_RIM
+  /** How many bars before the end of each section of the song the lever goes up. */
+  private lifts: number[] = []
   /** The machine on view, as in `State.open`. */
   private open: string | null = null
   /** The only instrument to be heard, or null for all. */
@@ -249,17 +251,20 @@ export class Machine {
   /** Plan the rides of a swap, from left to right. */
   private updateRides(project: Project) {
     const { swap } = this
-    this.rides = new Map()
-    if (!swap) return
+    this.rides = swap ? this.ridesBetween(project, swap.from, swap.to) : new Map()
+  }
+
+  /** The rides that change the cogs of one section for those of another. */
+  private ridesBetween(project: Project, from: string, to: string) {
     const outs: string[] = []
     const ins: string[] = []
     for (const { id } of placesIn(project, this.open)) {
-      const [old, fresh] = [cogIn(project, swap.from, id), cogIn(project, swap.to, id)]
+      const [old, fresh] = [cogIn(project, from, id), cogIn(project, to, id)]
       if (old === fresh) continue
       if (old) outs.push(old)
       if (fresh) ins.push(fresh)
     }
-    this.rides = cascade(outs, ins)
+    return cascade(outs, ins)
   }
 
   private updateStorage(project: Project) {
@@ -353,6 +358,13 @@ export class Machine {
       this.song = createSong(this.shop, project, key, this.song?.turn ?? 0)
     }
     paintSong(this.song!, project)
+    // The lever goes up when the first claw sets off, and that depends on how many cogs change.
+    const { song } = project
+    this.lifts = song.map((tooth, i) => {
+      const next = song[i + 1] ?? (project.loopSong ? song[0] : undefined)
+      const first = next ? firstReach(this.ridesBetween(project, tooth.section, next.section)) : null
+      return -(first ?? REACH) / 4
+    })
   }
 
   /** The best view of a frame of this size, with the storage behind it. */
@@ -633,20 +645,19 @@ export class Machine {
   }
 
   /**
-   * The song cog turns once per song. Its pegs lift the lever, and when it drops, the new cogs are in.
+   * The song cog turns once per song. A peg lifts the lever while the cogs are changed, and when it drops, the new ones are in.
    * While one section plays on repeat, it waits at the first place where that section is in the song.
    */
   private animateSong({ song }: Project, position: Position | null, quick: number, dt: number) {
     const view = this.song!
-    const total = songBars(song)
     const { mode, entryId, sectionId } = this.state
     const here = mode === 'section' ? song.findIndex((t) => t.section === sectionId) : -1
     const from = song.slice(0, Math.max(0, here >= 0 ? here : song.findIndex((t) => t.id === entryId)))
-    const bar = position?.songBar ?? songBars(from)
-    let ahead = bar / total - view.turn
+    const goal = songTurn(song, view.pegs, position?.songBar ?? songBars(from), this.lifts)
+    let ahead = goal - view.turn
     ahead -= Math.round(ahead)
     // Follow the music exactly, but glide there after a jump.
-    view.turn = position && Math.abs(ahead) < 0.012 ? bar / total : view.turn + approach(0, ahead, 13, dt)
+    view.turn = position && Math.abs(ahead) < 0.012 ? goal : view.turn + approach(0, ahead, 13, dt)
 
     const { y, z } = lifted(this.stepMover(this.songMover, quick))
     const visible = this.songMover.inside || !!this.songMover.move
