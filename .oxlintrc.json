@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "vitest", "oxc", "unicorn"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    // The newer rule for the same thing also minds a dependency that is only there to set an effect off.
+    "react/exhaustive-effect-dependencies": "off",
+    "react/react-in-jsx-scope": "off",
+
+    // Groups of buttons and the teeth of a drawn cog have no tag of their own.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // It doesn't see a label that is inside another tag.
+    "jsx-a11y/control-has-associated-label": "off",
+
+    // Tests here check lists of things in a loop.
+    "vitest/no-conditional-expect": "off",
+    "vitest/require-to-throw-message": "off",
+    "vitest/require-mock-type-parameters": "off",
+
+    // Matters of taste, and where they see a mistake here there is none.
+    "no-shadow": "off",
+    "no-unmodified-loop-condition": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/require-post-message-target-origin": "off"
+  },
+  "ignorePatterns": ["dist"]
+}

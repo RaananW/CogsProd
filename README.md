@@ -31,7 +31,7 @@ npm run dev
 
 Then open http://localhost:5188. The 3D machine needs a browser with WebGPU. Without it, you can still make music with the flat cogs.
 
-`npm test` runs the tests, and `npm run build` makes a version to publish in `dist`. Every push to `main` is tested and then published to GitHub Pages.
+`npm test` runs the tests, `npm run lint` looks for mistakes in the code, and `npm run build` makes a version to publish in `dist`. Every pull request is checked with all three. Every push to `main` is checked the same way and then published to GitHub Pages.
 
 [PLAN.md](PLAN.md) explains the ideas behind the machine, what comes next, and where everything is in the code.
 

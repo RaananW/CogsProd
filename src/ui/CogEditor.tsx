@@ -53,9 +53,10 @@ export function CogEditor({ project, cog, sectionId }: { project: Project; cog: 
   const allowed = allowedSemis(cog, project.scale)
 
   // The hand moves every frame, so it goes straight to the DOM instead of through React.
+  const { ties, sound, seconds, bars } = cog
   useEffect(() => {
     let frame = 0
-    const { ties, sound, seconds } = cog
+    const teeth = teethRef.current
     let lit = -1
     const draw = () => {
       frame = requestAnimationFrame(draw)
@@ -68,22 +69,22 @@ export function CogEditor({ project, cog, sectionId }: { project: Project; cog: 
         const position = engine.position()
         // After switching sections, the old one still plays until the next bar.
         const bar = ofSong ? position?.songBar : position?.sectionId === sectionId ? position.bar : null
-        if (bar != null) phase = turnPhase(bar, cog.bars)
+        if (bar != null) phase = turnPhase(bar, bars)
       }
       hand.current?.setAttribute('transform', `rotate(${(phase ?? 0) * 360})`)
       const step = phase === null ? -1 : noteStart({ ties }, currentStep(phase, 1, count))
       if (step !== lit) {
-        teethRef.current[lit]?.classList.remove('lit')
-        teethRef.current[step]?.classList.add('lit')
+        teeth[lit]?.classList.remove('lit')
+        teeth[step]?.classList.add('lit')
         lit = step
       }
     }
     draw()
     return () => {
       cancelAnimationFrame(frame)
-      teethRef.current[lit]?.classList.remove('lit')
+      teeth[lit]?.classList.remove('lit')
     }
-  }, [cog.cogId, cog.bars, cog.ties, cog.sound, cog.seconds, instrument, count, sectionId, ofSong])
+  }, [bars, ties, sound, seconds, instrument, count, sectionId, ofSong])
 
   const setTooth = (index: number, tooth: Tooth, key?: string) => {
     if (cog.teeth[index] === tooth && !cog.ties?.[index]) return
