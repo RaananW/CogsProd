@@ -2,7 +2,7 @@
 
 A playful music maker for the browser, where every instrument is a cog.
 
-**[Try it here](https://raananw.github.io/CogsProd/)**
+**[Try it here](https://raananw.github.io/Cogsong/)**
 
 ![The machine playing Clockwork garden: a row of colourful cogs on one axle, with the spare cogs on a stand behind it, and the song’s sections below](docs/machine.jpg)
 
