@@ -43,8 +43,8 @@ export async function toMp3(channels: Float32Array[], rate: number): Promise<Blo
   const encoder = await createEncoder('audio/mpeg', wasm)
   encoder.configure({ sampleRate: rate, channels: 2, bitrate: KBPS })
   const parts: Uint8Array<ArrayBuffer>[] = []
-  // A few seconds at a time, with a pause in between, so the page doesn't freeze.
-  const step = rate * 4
+  // One second at a time, with a pause in between, so the page doesn't freeze and a song that plays keeps its time.
+  const step = rate
   for (let at = 0; at < channels[0].length; at += step) {
     // The encoder uses the same memory for every answer, so each one is copied out.
     parts.push(encoder.encode(channels.map((data) => data.subarray(at, at + step))).slice())
