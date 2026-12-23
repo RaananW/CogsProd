@@ -1,5 +1,5 @@
 import wasm from 'wasm-media-encoders/wasm/mp3?url'
-import { UNNAMED } from '../model'
+import { download, fileName } from '../download'
 import { notify } from '../notice'
 import { engine } from './engine'
 
@@ -37,13 +37,6 @@ export function tidy(channels: Float32Array[], rate: number, keep: number): Floa
   })
 }
 
-/** A name a file can have on any computer. */
-export function fileName(name: string): string {
-  // eslint-disable-next-line no-control-regex
-  const clean = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '')
-  return clean || UNNAMED
-}
-
 /** Turn sound into an MP3. The encoder is fetched when it is first needed. */
 export async function toMp3(channels: Float32Array[], rate: number): Promise<Blob> {
   const { createEncoder } = await import('wasm-media-encoders')
@@ -66,9 +59,7 @@ export async function saveAsMp3(name: string) {
   try {
     const { sound, end } = await engine.render()
     const file = await toMp3(tidy([0, 1].map((side) => sound.getChannelData(side)), sound.sampleRate, end), sound.sampleRate)
-    const url = URL.createObjectURL(file)
-    Object.assign(document.createElement('a'), { href: url, download: `${fileName(name)}.mp3` }).click()
-    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    download(file, `${fileName(name)}.mp3`)
   } catch (error) {
     console.warn('Could not make the sound file', error)
     notify('The sound file could not be made. Try again, or try another browser.')

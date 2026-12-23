@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { saveAsMp3 } from '../audio/mp3'
 import { MAX_NAME, UNNAMED } from '../model'
+import { openSongFile, saveSongFile } from '../share'
 import { SONGS } from '../songs'
 import { deleteKept, renameProject, useKeptSongs, useStore } from '../store'
 import { openSong } from '../transport'
@@ -18,6 +19,10 @@ export function Songs({ onClose }: { onClose: () => void }) {
   const save = () => {
     setSaving(true)
     void saveAsMp3(project.name).finally(() => setSaving(false))
+  }
+  const picker = useRef<HTMLInputElement>(null)
+  const openFile = async (file: File | undefined) => {
+    if (file && (await openSongFile(file))) onClose()
   }
   const open = (next: typeof project) => {
     openSong(next)
@@ -41,10 +46,29 @@ export function Songs({ onClose }: { onClose: () => void }) {
           <button className="btn" onClick={save} disabled={saving} aria-busy={saving}>{saving ? 'Making the file…' : 'Save as MP3'}</button>
           <span className="shelf-note">A sound file of the whole song, played once.</span>
         </p>
+        <p className="song-save">
+          <button className="btn" onClick={() => void saveSongFile()}>Save as a song file</button>
+          <span className="shelf-note">To keep, or to send to somebody. It opens here again, with every cog.</span>
+        </p>
       </section>
       <section>
         <h3>Your songs</h3>
         {mine.length === 0 && <p className="shelf-note">A song you changed is kept here when you open another one.</p>}
+        <p className="song-save">
+          <button className="btn" onClick={() => picker.current?.click()}>Open a song file</button>
+          <span className="shelf-note">Or drop one anywhere on the page.</span>
+          <input
+            ref={picker}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              void openFile(e.target.files?.[0])
+              // The same file can be chosen again.
+              e.target.value = ''
+            }}
+          />
+        </p>
         <ul className="song-list">
           {mine.map((k) => (
             <li key={k.id}>

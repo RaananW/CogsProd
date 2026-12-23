@@ -610,10 +610,9 @@ class Engine {
     return busy
   }
 
-  /** Read an audio file and keep it. Throws when the browser cannot play it. */
-  async importSample(file: File): Promise<{ id: string; name: string }> {
+  /** Keep a sound of your own, and return the id it has from now on. Throws when the browser cannot play it. */
+  async keepSample(data: ArrayBuffer, name: string): Promise<string> {
     const ctx = this.start()
-    const data = await file.arrayBuffer()
     // decodeAudioData empties the buffer it is given, so it gets a copy.
     const buffer = await ctx.decodeAudioData(data.slice(0))
     const id = newId()
@@ -622,8 +621,14 @@ class Engine {
       await saveSample(id, data)
     } catch (error) {
       console.warn('This sample will not be remembered after a reload', error)
-      notify(`This browser has no room to keep ${file.name}. It plays now, but it will be gone after a reload.`)
+      notify(`This browser has no room to keep ${name}. It plays now, but it will be gone after a reload.`)
     }
+    return id
+  }
+
+  /** Read an audio file and keep it. Throws when the browser cannot play it. */
+  async importSample(file: File): Promise<{ id: string; name: string }> {
+    const id = await this.keepSample(await file.arrayBuffer(), file.name)
     return { id, name: file.name.replace(/\.[^.]+$/, '').slice(0, 24) || 'Sample' }
   }
 }

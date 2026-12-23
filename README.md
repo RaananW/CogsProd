@@ -18,7 +18,7 @@ Each tooth on a cog is a note, and the taller the tooth, the higher the note. Th
 - Make sections and put them in order on the song cog
 - Start from a built-in song, such as *Clockwork garden* or *In the Hall of the Mountain King*
 
-Your songs are saved in your own browser. You can save a song as an MP3 to play it anywhere.
+Your songs are saved in your own browser. You can save a song as an MP3 to play it anywhere, or as a song file to send to somebody, who can open it and go on with it.
 
 ## Run it
 

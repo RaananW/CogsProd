@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('./engine', () => ({ engine: {} }))
-const { fileName, tidy } = await import('./mp3')
+const { tidy } = await import('./mp3')
 
 /** One second is 100 samples here. */
 const RATE = 100
@@ -31,15 +31,5 @@ describe('tidy', () => {
     expect(left.at(-1)).toBe(0)
     expect(left.at(-2)).toBeLessThan(0.5)
     expect(left.at(-5)).toBe(0.5)
-  })
-})
-
-describe('fileName', () => {
-  it('leaves an ordinary name alone', () => {
-    expect(fileName('The machine wakes up')).toBe('The machine wakes up')
-  })
-  it('takes out what a file name can not hold', () => {
-    expect(fileName('  My / song: "take 2"?  ')).toBe('My song take 2')
-    expect(fileName('...')).toBe('My song')
   })
 })

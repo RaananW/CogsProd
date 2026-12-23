@@ -80,16 +80,16 @@ So a new cog goes in the machine of the thing it changes, never next to things i
 - Tempo, key, scale, volume, mute, solo, undo and redo
 - Autosave in the browser, samples included
 - **Save as MP3** in the song list makes a sound file of the whole song, played once. It is worked out faster than the song plays, with the same engine, so it sounds like what you hear
+- **Save as a song file** writes the song, with the sound files of your own that it plays, to one JSON file. **Open a song file**, or dropping the file on the page, puts it on the machine as a copy. A file is checked like a song from storage, because it may come from anybody
 
 ## What comes next
 
-1. **Project files**: save a song as a file to share, and open one
-2. **Microphone**: record a sound straight onto a cog
-3. **Tooth details**: loudness, chance of playing, chords
-4. **Swing**: a lopsided cog that makes the groove lean
-5. **Player piano drum**: widen a cog into a cylinder with several tracks of pins
-6. **MIDI**: play cogs from a keyboard, or drive other gear
-7. **The huge machine**: several axles geared together, so you can walk around a whole song at work
+1. **Microphone**: record a sound straight onto a cog
+2. **Tooth details**: loudness, chance of playing, chords
+3. **Swing**: a lopsided cog that makes the groove lean
+4. **Player piano drum**: widen a cog into a cylinder with several tracks of pins
+5. **MIDI**: play cogs from a keyboard, or drive other gear
+6. **The huge machine**: several axles geared together, so you can walk around a whole song at work
 
 ## Code map
 
@@ -102,6 +102,7 @@ So a new cog goes in the machine of the thing it changes, never next to things i
 | `src/automation.ts` | Where each automation curve is at any moment |
 | `src/envelope.ts` | How the sound cogs shape a single note |
 | `src/transport.ts` | Play, stop, switching sections and opening machines |
+| `src/songfile.ts`, `src/share.ts` | What a song file holds, and saving and opening one |
 | `src/store.ts` | Project state, undo, autosave and the songs that were put aside |
 | `src/notice.ts` | Short messages for the page to show, from any part of the app |
 | `src/audio/` | Clock, voices, recorded instruments, effects and samples (Web Audio), and saving a song as an MP3 |

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { engine } from '../audio/engine'
 import { isNoteCog, MAX_BPM, MAX_INSTRUMENTS, MIN_BPM, NOTE_NAMES, SCALES, SONG, type ScaleId } from '../model'
 import { onNotice } from '../notice'
+import { isSongFile, openSongFile } from '../share'
 import {
   addPlace, changeSound, canRedo, canUndo, editProject, getState, isFull, openMachine, redo, undo, useStore,
 } from '../store'
@@ -116,6 +117,9 @@ export function App() {
   }
 
   const addSamples = useCallback(async (files: File[]) => {
+    // A song that is dropped on the page opens. Sounds become instruments.
+    const song = files.find(isSongFile)
+    if (song) return void (await openSongFile(song))
     for (const file of files) {
       if (isFull(getState(), true)) {
         setMessage(`The axle holds ${MAX_INSTRUMENTS} instruments. Remove one to make room for ${file.name}.`)
@@ -202,7 +206,7 @@ export function App() {
       {shelf && <Shelf swap={shelf === 'swap'} onClose={() => setShelf(null)} onSampleFiles={(files) => void (shelf === 'swap' ? files[0] && swapSample(files[0]) : addSamples(files))} />}
       {about && <About onClose={() => setAbout(false)} />}
       {songs && <Songs onClose={() => setSongs(false)} />}
-      {dropping && <div className="drop">Drop to make a sample cog</div>}
+      {dropping && <div className="drop">Drop a sound to make a cog of it, or a song file to open it</div>}
       <div className="toast" role="status">{message && <p>{message}</p>}</div>
     </div>
   )
