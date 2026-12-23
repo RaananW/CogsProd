@@ -17,7 +17,7 @@ import { chromium } from 'playwright-core'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const OUT = join(HERE, 'out')
-export const SITE = 'raananw.github.io/CogsProd'
+export const SITE = 'raananw.github.io/Cogsong'
 const APP = process.env.APP_URL ?? 'http://localhost:5188'
 /** The page is laid out at this size. On screen it is 1.25 times as big, which makes 1920 by 1080. */
 const VIEW = { width: 1536, height: 864 }
@@ -413,6 +413,12 @@ class Studio {
   async playing() {
     await this.page.waitForSelector('button.play.on', { timeout: 30000 })
     await this.rest()
+  }
+
+  /** Wait until the app has made the MP3. The button says so while it works. */
+  async saved() {
+    await sleep(300)
+    await this.page.waitForFunction(() => !document.querySelector('dialog button[aria-busy="true"]'), null, { timeout: 180000 })
   }
 
   /** Park the pointer where it covers nothing. */
