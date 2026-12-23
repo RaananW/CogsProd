@@ -40,10 +40,8 @@ const ctx = {
   ...Object.fromEntries(kinds.map((kind) => [`create${kind}`, () => fakeNode(kind.toLowerCase())])),
 }
 let tick = () => {}
-vi.stubGlobal('AudioContext', class {
-  constructor() {
-    return ctx
-  }
+vi.stubGlobal('AudioContext', function AudioContext() {
+  return ctx
 })
 vi.stubGlobal('Worker', class {
   onmessage = () => {}
