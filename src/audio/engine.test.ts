@@ -155,3 +155,51 @@ it('follows the speed cog of the song', () => {
   expect(heard()).toEqual([0, 0.5, 1, 1.5, 2])
   expect(engine.position()!.bpm).toBeCloseTo(240)
 })
+
+it('plans a sound file a stretch at a time, where the browser can pause the work', async () => {
+  const pauses: { time: number; go: () => void }[] = []
+  let atStart: number[] = []
+  const ahead = {
+    ...ctx,
+    currentTime: 0,
+    suspend: (time: number) => new Promise<void>((go) => pauses.push({ time, go })),
+    startRendering: async () => {
+      atStart = heard()
+      for (const pause of pauses.sort((a, b) => a.time - b.time)) {
+        ahead.currentTime = pause.time
+        pause.go()
+        await new Promise((done) => setTimeout(done))
+      }
+      return 'the sound'
+    },
+  }
+  vi.stubGlobal('OfflineAudioContext', function OfflineAudioContext() {
+    return ahead
+  })
+  engine.sync(song([[0, null, 0, null], [null, 0, null, null], [0, null, null, null]]))
+  starts.length = 0
+  began = LEAD
+  await engine.render()
+  // Two seconds are planned before the work starts, and the rest on the way.
+  expect(atStart).toEqual([0, 1])
+  expect(heard()).toEqual([0, 1, 2.5, 4])
+  expect(pauses.map((pause) => pause.time)).toEqual([1, 2, 3, 4, 5, 6, LEAD + 6])
+})
+
+it('works a whole song out at once for a sound file, and plays it only once', async () => {
+  const made: { length: number; rate: number }[] = []
+  vi.stubGlobal('OfflineAudioContext', function OfflineAudioContext(_channels: number, length: number, rate: number) {
+    made.push({ length, rate })
+    return { ...ctx, currentTime: 0, startRendering: async () => 'the sound' }
+  })
+  engine.sync(song([[0, null, null, null], [null, 0, null, null]], { loopSong: true }))
+  starts.length = 0
+  began = LEAD
+  const { sound, end } = await engine.render()
+  expect(sound).toBe('the sound')
+  expect(heard()).toEqual([0, 2.5])
+  expect(end).toBeCloseTo(LEAD + 4)
+  // Eight seconds more, for echoes to ring out.
+  expect(made).toEqual([{ length: Math.ceil((LEAD + 4 + 8) * 48000), rate: 48000 }])
+  expect(engine.playing).toBe(false)
+})

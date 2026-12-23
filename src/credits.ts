@@ -45,6 +45,10 @@ export const TOOLS: (Credit & { use: string })[] = [
     license: 'MIT', licenseUrl: 'https://github.com/facebook/react/blob/main/LICENSE',
   },
   {
+    name: 'wasm-media-encoders', url: 'https://github.com/arseneyr/wasm-media-encoders', by: 'arseneyr, around the LAME encoder of the LAME project', use: 'Makes the MP3 when you save a song as a sound file',
+    license: 'MIT, and LGPL for LAME', licenseUrl: 'https://github.com/arseneyr/wasm-media-encoders/blob/master/LICENSE',
+  },
+  {
     name: 'Fredoka', url: 'https://github.com/hafontia/Fredoka-One', by: 'the Fredoka Project Authors', use: 'The typeface',
     license: 'SIL Open Font License 1.1', licenseUrl: 'https://openfontlicense.org',
   },

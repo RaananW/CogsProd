@@ -79,10 +79,11 @@ So a new cog goes in the machine of the thing it changes, never next to things i
 - **Change sound** gives an instrument another sound and keeps its cogs, effects and the note cogs you shaped yourself
 - Tempo, key, scale, volume, mute, solo, undo and redo
 - Autosave in the browser, samples included
+- **Save as MP3** in the song list makes a sound file of the whole song, played once. It is worked out faster than the song plays, with the same engine, so it sounds like what you hear
 
 ## What comes next
 
-1. **Export**: WAV recording, and project files to share
+1. **Project files**: save a song as a file to share, and open one
 2. **Microphone**: record a sound straight onto a cog
 3. **Tooth details**: loudness, chance of playing, chords
 4. **Swing**: a lopsided cog that makes the groove lean
@@ -103,7 +104,7 @@ So a new cog goes in the machine of the thing it changes, never next to things i
 | `src/transport.ts` | Play, stop, switching sections and opening machines |
 | `src/store.ts` | Project state, undo, autosave and the songs that were put aside |
 | `src/notice.ts` | Short messages for the page to show, from any part of the app |
-| `src/audio/` | Clock, voices, recorded instruments, effects and samples (Web Audio) |
+| `src/audio/` | Clock, voices, recorded instruments, effects and samples (Web Audio), and saving a song as an MP3 |
 | `scripts/recordings.mjs` | Makes the recorded instruments from free sample libraries |
 | `src/scene/machine.ts` | The 3D machine (Babylon Lite, needs WebGPU): what is on the axle and in storage, and how it moves |
 | `src/scene/workshop.ts` | The sizes and colours all parts share, and what makes their meshes and materials |

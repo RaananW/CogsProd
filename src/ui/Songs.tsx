@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { saveAsMp3 } from '../audio/mp3'
 import { MAX_NAME, UNNAMED } from '../model'
 import { SONGS } from '../songs'
 import { deleteKept, renameProject, useKeptSongs, useStore } from '../store'
@@ -13,6 +14,11 @@ export function Songs({ onClose }: { onClose: () => void }) {
   // The song on the machine is listed above, not as it was when it was last put aside.
   const mine = useKeptSongs().filter((k) => k.id !== project.id)
   const [doomed, setDoomed] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const save = () => {
+    setSaving(true)
+    void saveAsMp3(project.name).finally(() => setSaving(false))
+  }
   const open = (next: typeof project) => {
     openSong(next)
     onClose()
@@ -31,6 +37,10 @@ export function Songs({ onClose }: { onClose: () => void }) {
             onBlur={() => renameProject(project.name.trim() || UNNAMED)}
           />
         </label>
+        <p className="song-save">
+          <button className="btn" onClick={save} disabled={saving} aria-busy={saving}>{saving ? 'Making the file…' : 'Save as MP3'}</button>
+          <span className="shelf-note">A sound file of the whole song, played once.</span>
+        </p>
       </section>
       <section>
         <h3>Your songs</h3>

@@ -1,4 +1,5 @@
-import { songBars, type Project, type SongTooth } from './model'
+import { settingsFor } from './automation'
+import { partsIn, songBars, type Project, type SongTooth } from './model'
 
 /**
  * Time runs on one bar line that starts at 0 when you press Play and never jumps. Cues say what
@@ -83,6 +84,22 @@ export function keepPlace(before: Project, after: Project, cues: Cue[], bar: num
     offset = start + tooth.bars - (intoBar > EPS ? 1 - intoBar : 0)
   } else offset = start + local
   return addCue(cues, { from, mode: 'song', offset })
+}
+
+/** How many seconds the song takes when it plays once from its first bar, with its speed cog at work. */
+export function songSeconds(project: Project): number {
+  const once = { ...project, loopSong: false }
+  const cues: Cue[] = [{ from: 0, mode: 'song', offset: 0 }]
+  const barSeconds = 240 / once.bpm
+  const clock = new Clock(0, barSeconds)
+  let at = 0
+  for (let span = spanAt(once, cues, at); span; span = spanAt(once, cues, at)) {
+    const settings = settingsFor(once, partsIn(once, span.sectionId), entryStart(once.song, span.entryId!))
+    const piece = settings.piece(at - span.start)
+    clock.setPace(at, barSeconds / settings.speed((piece.start + piece.end) / 2))
+    at = Math.min(span.end, span.start + piece.end)
+  }
+  return clock.timeAt(at)
 }
 
 interface Pace {

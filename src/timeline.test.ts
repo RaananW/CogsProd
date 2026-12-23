@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { hitsBetween, starterProject, type Project } from './model'
-import { addCue, Clock, entryStart, keepPlace, spanAt, type Cue } from './timeline'
+import { addCue, Clock, entryStart, keepPlace, songSeconds, spanAt, type Cue } from './timeline'
 
 const song = (...bars: number[]): Project => {
   const p = starterProject()
@@ -91,5 +91,22 @@ describe('Clock', () => {
     for (let i = 1; i < 500; i++) clock.setPace(i / 10, 1 + (i % 2) * 0.1)
     const now = clock.timeAt(50)
     expect(clock.timeAt(clock.barAt(now - 3))).toBeCloseTo(now - 3, 9)
+  })
+})
+
+describe('songSeconds', () => {
+  it('is the length of the song played once, looping or not', () => {
+    // Without its speed cog, which slows this song down at the end.
+    const steady = { ...song(2, 4, 1), bpm: 120 }
+    const p = { ...steady, places: steady.places.map((place) => (place.sound === 'speed' ? { ...place, mute: true } : place)) }
+    expect(songSeconds(p)).toBeCloseTo(14)
+    expect(songSeconds({ ...p, loopSong: !p.loopSong })).toBeCloseTo(14)
+  })
+  it('follows the speed cog of the song', () => {
+    const p = { ...song(2, 4, 1), bpm: 120 }
+    const speed = p.places.find((place) => place.sound === 'speed')!
+    // All the way up is twice as fast.
+    const fast = { ...p, cogs: p.cogs.map((c) => (c.place === speed.id ? { ...c, teeth: [12, 12], glide: false } : c)) }
+    expect(songSeconds(fast)).toBeCloseTo(7)
   })
 })

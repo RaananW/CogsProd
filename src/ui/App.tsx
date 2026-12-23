@@ -83,7 +83,7 @@ function TopBar({ onAbout, onSongs }: { onAbout: () => void; onSongs: () => void
       <div className="topbar-end">
         <button className="btn" onClick={undo} disabled={!canUndo()} title="Ctrl+Z">Undo</button>
         <button className="btn" onClick={redo} disabled={!canRedo()} title="Ctrl+Shift+Z">Redo</button>
-        <button className="btn song-button" title="Open, name or delete songs" onClick={onSongs}>
+        <button className="btn song-button" title="Open, name, save or delete songs" onClick={onSongs}>
           <span>{project.name}</span>
         </button>
         <button className="btn" onClick={onAbout}>About</button>

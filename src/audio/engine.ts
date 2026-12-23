@@ -5,7 +5,7 @@ import {
 } from '../model'
 import { notify } from '../notice'
 import { curveOf, MEANING, noteShape, turnSeconds, type NoteTime } from '../envelope'
-import { addCue, Clock, entryStart, keepPlace, spanAt, type Cue, type Span } from '../timeline'
+import { addCue, Clock, entryStart, keepPlace, songSeconds, spanAt, type Cue, type Span } from '../timeline'
 import { createEffect, type Effect } from './effects'
 import { isReady, loadRecording, playRecording } from './recordings'
 import { loadSample, saveSample } from './samples'
@@ -14,6 +14,17 @@ import { VOICES, type Note, type SynthId } from './voices'
 /** How far ahead sounds are planned. Edits are heard after about this long. */
 const LOOKAHEAD = 0.12
 const TICK_MS = 25
+/** The music starts this long after Play is pressed. */
+const LEAD = 0.06
+/** A sound file gets this long after the last bar for echoes to ring out. What stays silent is cut off again. */
+const TAIL = 8
+/**
+ * How many seconds of a sound file are planned at a time, where the browser can pause the work in
+ * between. Planning it all at once is many times slower: every note that waits its turn costs time.
+ */
+const STRETCH = 1
+/** A sound file is as loud as a song is when its volume was never touched, however loud you listen now. */
+const FILE_VOLUME = 0.8
 const FADE = 0.015
 /** The other instruments leave and come back a little more gently when you look inside one. */
 const STEP_ASIDE = 0.06
@@ -75,7 +86,7 @@ const DRUM_PITCH = 250
 const EDGE: Partial<Record<InstrumentId, number>> = { bass: 4, pluck: 2 }
 
 class Engine {
-  private ctx?: AudioContext
+  private ctx?: BaseAudioContext
   private masterOut!: GainNode
   /** Moved by the song's own volume cog. */
   private songFader!: Fader
@@ -103,10 +114,16 @@ class Engine {
   private tempo = 0
   private plannedTo = 0
 
+  /**
+   * `ahead` is given to an engine that works a song out for a sound file instead of playing it.
+   * Nothing fades in there: nobody is listening yet. `reach` is how many seconds ahead it plans.
+   */
+  constructor(private readonly ahead?: OfflineAudioContext, private readonly reach = LOOKAHEAD) {}
+
   /** Browsers only allow sound after a click or key press, so this waits for the first one. */
-  private start(): AudioContext {
+  private start(): BaseAudioContext {
     if (!this.ctx) {
-      const ctx = (this.ctx = new AudioContext({ latencyHint: 'interactive' }))
+      const ctx = (this.ctx = this.ahead ?? new AudioContext({ latencyHint: 'interactive' }))
       this.masterOut = ctx.createGain()
       const limiter = ctx.createDynamicsCompressor()
       limiter.threshold.value = -8
@@ -117,19 +134,26 @@ class Engine {
       this.masterOut.connect(limiter).connect(ctx.destination)
       this.songFader = { gain: ctx.createGain(), level: 1 }
       this.songFader.gain.connect(this.masterOut)
-      this.setTicking = createTicker(() => this.plan())
+      this.setTicking = this.ahead ? () => {} : createTicker(() => this.plan())
       if (this.project) this.sync(this.project)
     }
-    if (this.ctx.state !== 'running') void this.ctx.resume()
+    if (!this.ahead && this.ctx.state !== 'running') void (this.ctx as AudioContext).resume()
     return this.ctx
   }
 
   private barSeconds = () => (60 / this.project!.bpm) * 4
 
+  /** The moment that comes out of the speakers right now. */
+  private heardTime = () => this.ctx!.currentTime - ((this.ctx as AudioContext).outputLatency || 0)
+
   /** The bar being heard right now, counted from when Play was pressed. */
   private heardBar(): number {
-    const heard = this.ctx!.currentTime - (this.ctx!.outputLatency || 0)
-    return Math.max(0, this.clock.barAt(heard))
+    return Math.max(0, this.clock.barAt(this.heardTime()))
+  }
+
+  private setGain(gain: AudioParam, value: number, fade: number) {
+    if (this.ahead) gain.value = value
+    else gain.setTargetAtTime(value, this.ctx!.currentTime, fade)
   }
 
   /** What is on the axle right now, as heard through the speakers. Null when stopped. */
@@ -153,7 +177,7 @@ class Engine {
   lastNote(id: string): (NoteTime & { age: number }) | null {
     const list = this.strikes.get(id)
     if (!list || !this.ctx) return null
-    const heard = this.ctx.currentTime - (this.ctx.outputLatency || 0)
+    const heard = this.heardTime()
     const at = list.findLastIndex((s) => s.time <= heard)
     if (at < 0) return null
     if (at > 0) list.splice(0, at)
@@ -175,7 +199,7 @@ class Engine {
   play(target: Target) {
     if (this.playing || !this.project) return
     const ctx = this.start()
-    this.clock = new Clock(ctx.currentTime + 0.06, this.barSeconds())
+    this.clock = new Clock(ctx.currentTime + LEAD, this.barSeconds())
     this.openFaders()
     this.plannedTo = 0
     this.cues = [this.toCue(target, 0)]
@@ -231,7 +255,8 @@ class Engine {
     for (const place of project.places) {
       const heard = (this.alone === null || place.id === this.alone) && isAudible(project, place, this.alone)
       // Squared, so the slider feels even to the ear.
-      this.channels.get(place.id)?.volume.gain.setTargetAtTime(heard ? place.volume ** 2 * 1.4 : 0, this.ctx!.currentTime, fade)
+      const volume = this.channels.get(place.id)?.volume.gain
+      if (volume) this.setGain(volume, heard ? place.volume ** 2 * 1.4 : 0, fade)
     }
   }
 
@@ -282,7 +307,7 @@ class Engine {
       this.connect()
     }
     this.setVolumes(FADE)
-    this.masterOut.gain.setTargetAtTime(project.volume ** 2, now, FADE)
+    this.setGain(this.masterOut.gain, project.volume ** 2, FADE)
     // While playing, the plan sets the tempo, because the speed cog can bend it.
     if (rewired) this.setTempo(this.position()?.bpm ?? project.bpm, now, true)
     else if (!this.playing) this.setTempo(project.bpm, now)
@@ -353,7 +378,8 @@ class Engine {
     let at = Math.max(this.plannedTo, clock.barAt(now - 0.05))
 
     // One piece at a time: within a piece the speed is steady and no curve jumps.
-    while (clock.timeAt(at) < now + LOOKAHEAD - 1e-6) {
+    const until = now + this.reach
+    while (clock.timeAt(at) < until - 1e-6) {
       const span = spanAt(project, this.cues, at)
       if (!span) break
       const parts = partsIn(project, span.sectionId)
@@ -362,7 +388,7 @@ class Engine {
       const piece = settings.piece(from)
       const barSeconds = this.barSeconds() / settings.speed((piece.start + piece.end) / 2)
       clock.setPace(at, barSeconds)
-      const end = Math.min(span.end, span.start + piece.end, clock.barAt(now + LOOKAHEAD))
+      const end = Math.min(span.end, span.start + piece.end, clock.barAt(until))
       const to = end - span.start
       const timeOf = (bar: number) => Math.max(now, clock.timeAt(bar))
 
@@ -392,6 +418,46 @@ class Engine {
       }
       this.plannedTo = at = end
     }
+  }
+
+  /**
+   * The whole song, played once from its first bar, as sound for a file. It is worked out much
+   * faster than it plays, and the music that is playing meanwhile goes on.
+   */
+  async render(): Promise<{ sound: AudioBuffer; /** When the last bar is over, in seconds. */ end: number }> {
+    await this.loaded()
+    const project = { ...this.project!, loopSong: false, volume: FILE_VOLUME }
+    const first = project.song[0]
+    if (!first) throw new Error('The song has no sections')
+    // The speed the speakers run at, so the file sounds like what was heard. An MP3 can't go faster than 48000.
+    const rate = this.ctx!.sampleRate === 44100 ? 44100 : 48000
+    const end = LEAD + songSeconds(project)
+    const ctx = new OfflineAudioContext(2, Math.ceil((end + TAIL) * rate), rate)
+    const pauses = typeof ctx.suspend === 'function'
+    const twin = new Engine(ctx, pauses ? STRETCH * 2 : Infinity)
+    twin.buffers = this.buffers
+    twin.missing = this.missing
+    twin.sync(project)
+    twin.play({ mode: 'song', entryId: first.id })
+    if (pauses) {
+      // Plan the next stretch at every pause. The last pause is at the end of the song, where the twin finds it is over.
+      const times = [end]
+      for (let time = STRETCH; time < end - 0.01; time += STRETCH) times.push(time)
+      for (const time of times) {
+        void ctx.suspend(time).then(() => {
+          // Whatever happens, the work goes on: a file with a hole is better than a wait without end.
+          try {
+            twin.plan()
+          } finally {
+            void ctx.resume()
+          }
+        })
+      }
+    } else {
+      // As at the end of a song that plays: the effects let go, and the echoes ring out.
+      for (const effect of twin.effects.values()) effect.reset(end)
+    }
+    return { sound: await ctx.startRendering(), end }
   }
 
   /** An effect with no cog in this section leaves the sound alone. */

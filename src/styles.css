@@ -325,6 +325,7 @@ main { grid-area: main; display: flex; flex-direction: column; min-height: 0; mi
 .about a { color: var(--red-dark); text-underline-offset: 3px; }
 .about a:hover { text-decoration-thickness: 2px; }
 .song-name { display: flex; align-items: center; gap: 10px; }
+.song-save { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; }
 .song-name input { flex: 1; min-width: 0; padding: 7px 10px; border: 0; border-radius: 9px; background: var(--cream); font-size: 1.15rem; font-weight: 600; }
 .song-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .song-list li { display: flex; align-items: center; gap: 8px; }
