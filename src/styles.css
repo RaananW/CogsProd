@@ -73,6 +73,9 @@ button:disabled { cursor: default; }
 .play:active { box-shadow: 0 2px 0 var(--red-dark); }
 .play.on { background: #2b7d49; box-shadow: 0 4px 0 #1b5531; }
 .play svg { width: 24px; fill: currentColor; }
+.play.loading { background: #8a6a55; box-shadow: 0 4px 0 #5f4636; }
+.play.loading circle { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 30 18; transform-origin: center; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
 .control { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
 .control output { min-width: 2.1em; font-variant-numeric: tabular-nums; font-weight: 700; }
 .control input[type='range'] { width: 84px; }
@@ -370,5 +373,6 @@ main { grid-area: main; display: flex; flex-direction: column; min-height: 0; mi
   .crumbs select { min-width: 0; padding-inline: 2px; font-size: 1.05rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .play.loading circle { animation: none; }
   .btn, .play, .add, .part, .segments button, .slot-toggles button { transition: none; }
 }

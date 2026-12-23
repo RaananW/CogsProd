@@ -3,6 +3,7 @@ import {
   effectAmount, effectiveSemi, hitsBetween, isAudible, isEffect, isInstrument, isRecorded, isTuned, joinPart, makeCog, midiNote, midiToFreq, NATURAL_SEMI, newId, noteLength, partAt, partsIn, pitchRate, SONG,
   type EffectId, type InstrumentId, type Part, type Project,
 } from '../model'
+import { notify } from '../notice'
 import { curveOf, MEANING, noteShape, turnSeconds, type NoteTime } from '../envelope'
 import { addCue, Clock, entryStart, keepPlace, spanAt, type Cue, type Span } from '../timeline'
 import { createEffect, type Effect } from './effects'
@@ -82,7 +83,9 @@ class Engine {
   private channels = new Map<string, Channel>()
   private effects = new Map<string, Effect>()
   private buffers = new Map<string, AudioBuffer>()
-  private loading = new Set<string>()
+  /** Your own sound files that are on their way from storage, and those that turned out not to be there. */
+  private loading = new Map<string, Promise<void>>()
+  private missing = new Set<string>()
   private wiring = ''
   /** The latest notes of each instrument. Note cogs turn along with them. */
   private strikes = new Map<string, Strike[]>()
@@ -255,7 +258,7 @@ class Engine {
         channel.volume.gain.value = 0
         this.channels.set(place.id, channel)
       }
-      if (place.sample) void this.ensureSample(place.sample.id)
+      if (place.sample) void this.ensureSample(place.sample)
     }
     const alive = new Set(project.places.map((c) => c.id))
     for (const [id, channel] of this.channels) {
@@ -504,17 +507,41 @@ class Engine {
     this.sound(cog, semi, ctx.currentTime + 0.01, 0.25)
   }
 
-  private async ensureSample(id: string) {
-    if (this.buffers.has(id) || this.loading.has(id)) return
-    this.loading.add(id)
-    try {
-      const data = await loadSample(id)
-      if (data) this.buffers.set(id, await this.ctx!.decodeAudioData(data))
-    } catch (error) {
-      console.warn('Could not load a sample', error)
-    } finally {
-      this.loading.delete(id)
+  /**
+   * What this song plays that is still on its way: recordings, and your own sound files. Null when
+   * all of it is in. It never fails: what can't be had stays silent, and the page says so.
+   */
+  loaded(): Promise<unknown> | null {
+    if (!this.project) return null
+    // Your own files are only read once there is something to play them with.
+    this.start()
+    const { places } = this.project
+    const recordings = [...new Set(places.map((p) => p.sound))].filter(isRecorded).filter((id) => !isReady(id))
+    const waits = [...recordings.map(loadRecording), ...places.flatMap((p) => (p.sample && this.ensureSample(p.sample)) || [])]
+    return waits.length ? Promise.all(waits) : null
+  }
+
+  /** Get one of your own sound files from storage. Returns nothing when it is in already, or isn't there to get. */
+  private ensureSample({ id, name }: { id: string; name: string }): Promise<void> | undefined {
+    if (this.buffers.has(id) || this.missing.has(id)) return undefined
+    let busy = this.loading.get(id)
+    if (!busy) {
+      busy = (async () => {
+        try {
+          const data = await loadSample(id)
+          if (!data) throw new Error('It is not in storage')
+          this.buffers.set(id, await this.ctx!.decodeAudioData(data))
+        } catch (error) {
+          console.warn('Could not load a sample', error)
+          this.missing.add(id)
+          notify(`The sound file of ${name} is not in this browser any more. Use Change sound to choose it again.`)
+        } finally {
+          this.loading.delete(id)
+        }
+      })()
+      this.loading.set(id, busy)
     }
+    return busy
   }
 
   /** Read an audio file and keep it. Throws when the browser cannot play it. */
@@ -529,6 +556,7 @@ class Engine {
       await saveSample(id, data)
     } catch (error) {
       console.warn('This sample will not be remembered after a reload', error)
+      notify(`This browser has no room to keep ${file.name}. It plays now, but it will be gone after a reload.`)
     }
     return { id, name: file.name.replace(/\.[^.]+$/, '').slice(0, 24) || 'Sample' }
   }

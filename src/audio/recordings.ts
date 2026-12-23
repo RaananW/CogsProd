@@ -1,4 +1,5 @@
-import type { RecordedId } from '../model'
+import { soundInfo, type RecordedId } from '../model'
+import { notify } from '../notice'
 import notes from './recordings/notes.json'
 import type { Note } from './voices'
 
@@ -54,16 +55,37 @@ const urls = import.meta.glob<string>('./recordings/*.ogg', { query: '?url', imp
 const ready = new Map<RecordedId, Take[]>()
 const loading = new Map<RecordedId, Promise<void>>()
 
+/** The file arrived, but this browser can't read it. Older ones don't know the format. Trying again would not help. */
+class Unreadable extends Error {}
+const unreadable = new Set<RecordedId>()
+/** What has been said already, so that one bad connection is one message, not one for every instrument. */
+const told = new Set<'unreadable' | 'missing'>()
+function tell(kind: 'unreadable' | 'missing', message: string) {
+  if (told.has(kind)) return
+  told.add(kind)
+  notify(message)
+}
+
 export const isReady = (id: RecordedId) => ready.has(id)
 
-/** Get an instrument from the server, the first time it is needed. This works before the first click. */
+/**
+ * Get an instrument from the server, the first time it is needed. This works before the first click.
+ * It never fails: when the recordings can't be had, it says so on the page and the instrument stays silent.
+ */
 export function loadRecording(id: RecordedId): Promise<void> {
+  if (unreadable.has(id)) return Promise.resolve()
   let busy = loading.get(id)
   if (!busy) {
-    busy = load(id).catch((error) => {
+    busy = load(id).then(() => void told.delete('missing'), (error) => {
       console.warn(`Could not load the ${id} recordings`, error)
       // So the next note can try again.
       loading.delete(id)
+      if (error instanceof Unreadable) {
+        unreadable.add(id)
+        tell('unreadable', 'This browser can’t play the recorded instruments. The other sounds still work.')
+      } else {
+        tell('missing', `The ${soundInfo(id).label.toLowerCase()} recordings didn’t arrive. Check your connection, then press Play again.`)
+      }
     })
     loading.set(id, busy)
   }
@@ -73,8 +95,11 @@ export function loadRecording(id: RecordedId): Promise<void> {
 async function load(id: RecordedId) {
   const answer = await fetch(urls[`./recordings/${id}.ogg`])
   if (!answer.ok) throw new Error(`${answer.status}`)
+  const data = await answer.arrayBuffer()
   const ctx = new OfflineAudioContext(2, 1, 48000)
-  const all = await ctx.decodeAudioData(await answer.arrayBuffer())
+  const all = await ctx.decodeAudioData(data).catch((error) => {
+    throw new Unreadable(String(error))
+  })
   ready.set(id, (notes[id] as Entry[]).map((entry) => {
     const [from, length] = [entry.start, entry.length].map((t) => Math.round(t * all.sampleRate))
     const sound = new AudioBuffer({ numberOfChannels: 2, length, sampleRate: all.sampleRate })

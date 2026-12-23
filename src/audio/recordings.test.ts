@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { isRecorded, SOUNDS } from '../model'
-import { nearest } from './recordings'
+import { onNotice } from '../notice'
+import { isReady, loadRecording, nearest } from './recordings'
 import notes from './recordings/notes.json'
 
 const files = Object.keys(import.meta.glob('./recordings/*.ogg', { query: '?url' }))
@@ -31,4 +32,31 @@ describe('recordings', () => {
       }
     }
   })
+})
+
+it('says so on the page, once, when recordings can’t be had', async () => {
+  const said: string[] = []
+  const stop = onNotice((message) => said.push(message))
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+  vi.stubGlobal('fetch', async () => ({ ok: false, status: 404 }))
+  await Promise.all([loadRecording('piano'), loadRecording('harp')])
+  expect(said).toEqual(['The piano recordings didn’t arrive. Check your connection, then press Play again.'])
+  expect(isReady('piano')).toBe(false)
+
+  // The file arrives, but the browser doesn't know the format.
+  vi.stubGlobal('fetch', async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }))
+  vi.stubGlobal('OfflineAudioContext', class {
+    decodeAudioData = () => Promise.reject(new Error('EncodingError'))
+  })
+  await Promise.all([loadRecording('piano'), loadRecording('harp')])
+  expect(said).toEqual([said[0], 'This browser can’t play the recorded instruments. The other sounds still work.'])
+
+  // There is no point in asking for it again.
+  const fetched = vi.fn()
+  vi.stubGlobal('fetch', fetched)
+  await loadRecording('piano')
+  expect(fetched).not.toHaveBeenCalled()
+  stop()
+  vi.unstubAllGlobals()
 })

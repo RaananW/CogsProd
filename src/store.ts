@@ -22,6 +22,8 @@ export interface State {
   /** While an instrument is open, hear only that one. */
   onlyThis: boolean
   playing: boolean
+  /** Play was pressed, and the sounds of the song are still on their way. */
+  loading: boolean
 }
 
 const STORAGE_KEY = 'cogsprod.project.v3'
@@ -47,7 +49,7 @@ const firstView = (project: Project) => ({
 })
 
 const loaded = load()
-let state: State = { project: loaded, ...firstView(loaded), mode: 'song', onlyThis: false, playing: false }
+let state: State = { project: loaded, ...firstView(loaded), mode: 'song', onlyThis: false, playing: false, loading: false }
 let past: Project[] = []
 let future: Project[] = []
 let lastKey: string | undefined

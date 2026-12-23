@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { engine } from '../audio/engine'
 import { isNoteCog, MAX_INSTRUMENTS, NOTE_NAMES, SCALES, SONG, type ScaleId } from '../model'
+import { onNotice } from '../notice'
 import {
   addPlace, changeSound, canRedo, canUndo, editProject, getState, isFull, openMachine, redo, undo, useStore,
 } from '../store'
@@ -38,15 +39,16 @@ function LiveSpeed() {
 function TopBar({ onAbout, onSongs }: { onAbout: () => void; onSongs: () => void }) {
   const project = useStore((s) => s.project)
   const playing = useStore((s) => s.playing)
+  const loading = useStore((s) => s.loading)
   const mode = useStore((s) => s.mode)
   return (
     <header className="topbar">
       <h1>CogsProd</h1>
-      <button className={`play${playing ? ' on' : ''}`} onClick={togglePlay} title="Space">
+      <button className={`play${playing ? ' on' : loading ? ' loading' : ''}`} onClick={togglePlay} title="Space" aria-busy={loading}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          {playing ? <rect x="5" y="5" width="14" height="14" rx="3" /> : <path d="M8 4.8v14.4a1 1 0 0 0 1.5.9l11.6-7.2a1 1 0 0 0 0-1.8L9.5 3.9A1 1 0 0 0 8 4.8z" />}
+          {loading ? <circle cx="12" cy="12" r="7.5" /> : playing ? <rect x="5" y="5" width="14" height="14" rx="3" /> : <path d="M8 4.8v14.4a1 1 0 0 0 1.5.9l11.6-7.2a1 1 0 0 0 0-1.8L9.5 3.9A1 1 0 0 0 8 4.8z" />}
         </svg>
-        {playing ? 'Stop' : 'Play'}
+        {loading ? 'Loading' : playing ? 'Stop' : 'Play'}
       </button>
       <div className="segments mode" role="group" aria-label="What to play">
         <button aria-pressed={mode === 'section'} onClick={() => chooseMode('section')}>This section</button>
@@ -130,6 +132,7 @@ export function App() {
     if (files.length > 1) openMachine(null)
   }, [])
 
+  useEffect(() => onNotice(setMessage), [])
   useEffect(() => {
     if (!message) return
     const timer = setTimeout(() => setMessage(''), 6000)
