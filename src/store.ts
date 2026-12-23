@@ -94,7 +94,20 @@ export function subscribe(fn: () => void) {
 export const useStore = <T,>(pick: (s: State) => T): T =>
   useSyncExternalStore(subscribe, () => pick(state))
 
-/** Edits in a row that share a key (one drag, one slider) become a single undo step. */
+/**
+ * A drag, a key press or a visit to a text field is over. Whatever comes next is a new undo step,
+ * also when it moves the same slider again.
+ */
+const endStep = () => void (lastKey = undefined)
+const isTyping = (target: EventTarget | null) =>
+  typeof HTMLInputElement !== 'undefined' && target instanceof HTMLInputElement && target.type === 'text'
+addEventListener('pointerup', endStep, true)
+addEventListener('pointercancel', endStep, true)
+addEventListener('focusout', endStep, true)
+// A name is one step for as long as you are typing it.
+addEventListener('keyup', (e) => !isTyping(e.target) && endStep(), true)
+
+/** Edits in a row that share a key (one drag, one slider) become a single undo step, until that drag is over. */
 export function editProject(change: (p: Project) => Project, key?: string, view: Partial<State> = {}) {
   const next = change(state.project)
   if (next === state.project) return
