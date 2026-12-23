@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Machine } from '../scene/machine'
+import type { Machine } from '../scene/machine'
 import { instrumentOf, isInstrument, placeName, SONG } from '../model'
 import { getState, setState, subscribe, useStore } from '../store'
 import { goBack, openWith, pressCog } from '../transport'
@@ -51,7 +51,14 @@ export function MachineView() {
     let machine: Machine | undefined
     let gone = false
     let unsubscribe = () => {}
-    Machine.create(canvas.current!, getState(), pressCog)
+    // The 3D engine is most of the app's code. It is fetched apart from the rest, so the page is there
+    // sooner, and a browser that can't draw the machine doesn't fetch it at all.
+    const start = async () => {
+      if (!('gpu' in navigator)) throw new Error('This browser has no WebGPU')
+      const { Machine } = await import('../scene/machine')
+      return Machine.create(canvas.current!, getState(), pressCog)
+    }
+    start()
       .then((m) => {
         if (gone) return m.dispose()
         machine = m
