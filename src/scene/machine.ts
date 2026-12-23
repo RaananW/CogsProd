@@ -59,7 +59,25 @@ const STAGE = { slide: 0.28, land: 0.62, stagger: 0.07, lift: 0.38, camera: 0.85
 
 const rgb = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as RGB
 const mix = (a: RGB, b: RGB, t: number): RGB => a.map((x, i) => x + (b[i] - x) * t) as RGB
-const approach = (from: number, to: number, speed: number, dt: number) => from + (to - from) * (1 - Math.exp(-speed * dt))
+/** Goes most of the way in a short time, and then arrives, so that things come to rest. */
+function approach(from: number, to: number, speed: number, dt: number) {
+  const next = from + (to - from) * (1 - Math.exp(-speed * dt))
+  return Math.abs(to - next) < 1e-4 ? to : next
+}
+/**
+ * The shadows are only drawn again when something that casts one has moved, and the engine takes
+ * every position, size or turn it is given for a move. So it is only given the ones that differ
+ * from what it has. That keeps a machine that stands still cheap to show.
+ */
+type Vec = { x: number; y: number; z: number; set: (x: number, y: number, z: number) => void }
+function put(v: Vec, x: number, y: number, z: number) {
+  if (v.x !== x || v.y !== y || v.z !== z) v.set(x, y, z)
+}
+function turn(mesh: Mesh, x: number) {
+  if (mesh.rotation.x !== x) mesh.rotation.x = x
+}
+/** A mesh whose shape was changed, not its place. The engine has to be told that its shadow is another one now. */
+const reshaped = (mesh: Mesh) => mesh.position.set(mesh.position.x, mesh.position.y, mesh.position.z)
 /** The way out of sight: back from the axle first, then up behind the beam. */
 const lifted = (away: number) => ({ y: AWAY * ease((away - 0.2) / 0.8) * away, z: 2.1 * ease(away / 0.4) })
 /** Bass cogs are thick, treble cogs are thin. */
@@ -241,6 +259,7 @@ export class Machine {
   private shadows!: ShadowGenerator
   private camera!: ArcRotateCamera
   private clock = 0
+  private calm = matchMedia('(prefers-reduced-motion: reduce)')
   private cleanup: (() => void)[] = []
 
   private constructor(
@@ -277,7 +296,7 @@ export class Machine {
     sun.specular = [0.8, 0.8, 0.8]
     sun.position.set(6, 13, -8)
     this.shadows = createPcfDirectionalShadowGenerator(gpu, sun, {
-      mapSize: 2048, bias: 0.001, normalBias: 0.02, orthoMinZ: 1, orthoMaxZ: 45, forceRefreshEveryFrame: true,
+      mapSize: 2048, bias: 0.001, normalBias: 0.02, orthoMinZ: 1, orthoMaxZ: 45,
     })
     sun.shadowGenerator = this.shadows
     addToScene(scene, sun)
@@ -568,6 +587,7 @@ export class Machine {
       for (const b of bent) {
         b.write(b.positions, b.normals, hs[b.index])
         updateMeshPositions(this.gpu, b.mesh, b.positions)
+        reshaped(b.mesh)
       }
     }
     write(heights)
@@ -596,6 +616,7 @@ export class Machine {
       writeCam(positions, normals, hs, thick)
       updateMeshPositions(this.gpu, mesh, positions)
       updateMeshNormals(this.gpu, mesh, normals)
+      reshaped(mesh)
     }
     write(heights)
     return { meshes: [mesh], heights, targets: heights.slice(), write, paint: (_, color) => repaint(material, color), colors: [CREAM] }
@@ -766,11 +787,11 @@ export class Machine {
     const [full, targetFull, end] = [length + room, target.length + target.room, length / 2]
     const ys = [FLOOR - 0.17, 0, BEAM_Y]
     bars.forEach(({ mesh, extra }, i) => {
-      mesh.position.set(-room / 2, ys[i], 0)
-      mesh.scaling.set((full + extra) / (targetFull + extra), 1, 1)
+      put(mesh.position, -room / 2, ys[i], 0)
+      put(mesh.scaling, (full + extra) / (targetFull + extra), 1, 1)
     })
-    knobs.forEach((mesh, i) => mesh.position.set(i ? end + 0.2 : -end - room - 0.2, 0, 0))
-    posts.forEach((mesh, i) => mesh.position.set(i ? end : -end, (BEAM_Y + FLOOR) / 2, 0))
+    knobs.forEach((mesh, i) => put(mesh.position, i ? end + 0.2 : -end - room - 0.2, 0, 0))
+    posts.forEach((mesh, i) => put(mesh.position, i ? end : -end, (BEAM_Y + FLOOR) / 2, 0))
   }
 
   /** The best view of a frame of this size, with the storage behind it. */
@@ -868,7 +889,7 @@ export class Machine {
   private animate(dt: number) {
     this.clock += dt
     // With reduced motion, everything is in its new place right away.
-    const quick = matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : dt
+    const quick = this.calm.matches ? 100 : dt
     const { project, selectedId } = this.state
     const position = audio.position()
     this.stepSwap(position, dt)
@@ -901,7 +922,7 @@ export class Machine {
     const x = this.open === null ? undefined : selectedId === SONG ? this.songX : chosen?.wanted ? chosen.x : undefined
     // Leave room for the rods that come up through the beam.
     const top = chosen && isInstrument(chosen.place.sound) ? 0.42 : 1.05
-    this.marker.position.set(x ?? 0, x !== undefined ? BEAM_Y + top + Math.sin(this.clock * 3) * 0.05 : -100, 0)
+    put(this.marker.position, x ?? 0, x !== undefined ? BEAM_Y + top + Math.sin(this.clock * 3) * 0.05 : -100, 0)
   }
 
   private get songX() {
@@ -949,7 +970,7 @@ export class Machine {
     // One that isn't on the axle yet comes down right where it belongs.
     if (!view.inside && !view.move) view.x = view.targetX
     else if (view.wanted) view.x += (view.targetX - view.x) * this.stride
-    view.kick *= Math.exp(-11 * dt)
+    view.kick = view.kick < 0.001 ? 0 : view.kick * Math.exp(-11 * dt)
     const { swap } = this
     const [old, fresh] = [swap?.from, swap?.to].map((s) => this.cogs.get(cogIn(project, s, view.place.id) ?? ''))
     const cog = this.cogs.get(cogIn(project, this.shown, view.place.id) ?? '')
@@ -965,8 +986,8 @@ export class Machine {
       view.drop = approach(view.drop, down, isNoteCog(view.place.sound) ? 60 : 24, dt)
       view.kick = 0
     }
-    view.hammer.position.set(view.x, HAMMER_Y + 0.08 + view.kick * 0.16 - view.drop, 0)
-    view.hammer.scaling.set(view.size, view.size, view.size)
+    put(view.hammer.position, view.x, HAMMER_Y + 0.08 + view.kick * 0.16 - view.drop, 0)
+    put(view.hammer.scaling, view.size, view.size, view.size)
   }
 
   /** Take a cog further on its way between the axle and storage. */
@@ -1020,9 +1041,9 @@ export class Machine {
     if (growing || spin !== meshes[0].rotation.x || at.x !== view.at.x || at.y !== view.at.y || at.z !== view.at.z) {
       const size = view.scale * at.size
       for (const mesh of meshes) {
-        mesh.position.set(at.x, at.y, at.z)
-        mesh.rotation.x = spin
-        mesh.scaling.set(size, size, size)
+        put(mesh.position, at.x, at.y, at.z)
+        turn(mesh, spin)
+        put(mesh.scaling, size, size, size)
       }
     }
     view.at = at
@@ -1054,8 +1075,8 @@ export class Machine {
       const off = view.grip * 0.4
       const { x: cx, y, z, size } = ride(view.travel < 0.5 ? view.travel + off : view.travel - off, x, view.slot ?? { x, y: AWAY, z: 2 })
       const claw = (this.claws[used++] ??= { mesh: this.createClaw(), visible: true })
-      claw.mesh.position.set(cx, y + 7 * view.grip ** 2, z)
-      claw.mesh.scaling.set(size, size, size)
+      put(claw.mesh.position, cx, y + 7 * view.grip ** 2, z)
+      put(claw.mesh.scaling, size, size, size)
       if (!claw.visible) setMeshVisible(claw.mesh, (claw.visible = true))
     }
     for (const claw of this.claws.slice(used)) if (claw.visible) show(claw.mesh, (claw.visible = false))
@@ -1080,13 +1101,13 @@ export class Machine {
     const { y, z } = lifted(this.stepMover(this.songMover, quick))
     const visible = this.songMover.inside || !!this.songMover.move
     for (const mesh of view.meshes) {
-      mesh.position.set(this.songX, visible ? y : -100, z)
-      mesh.rotation.x = -view.turn * Math.PI * 2
+      put(mesh.position, this.songX, visible ? y : -100, z)
+      turn(mesh, -view.turn * Math.PI * 2)
     }
     const height = leverAt(view.pegs, view.turn)
     this.leverHeight = approach(this.leverHeight, height, height > this.leverHeight ? 26 : 40, dt)
     const ready = this.songMover.inside && this.songMover.wanted
-    this.lever.position.set(this.songX, ready ? SONG_SIZE * (1 + this.leverHeight) + FOOT : -100, 0)
+    put(this.lever.position, this.songX, ready ? SONG_SIZE * (1 + this.leverHeight) + FOOT : -100, 0)
   }
 
   private growRim(rim: Rim, dt: number) {
@@ -1178,7 +1199,7 @@ function trimShape(depth: number, dots: number): Geometry {
 function show(mesh: Mesh, visible: boolean) {
   setMeshVisible(mesh, visible)
   const size = visible ? 1 : 0
-  mesh.scaling.set(size, size, size)
+  put(mesh.scaling, size, size, size)
 }
 
 /** Babylon Lite only sends a changed colour to the GPU when it is told about it. */
