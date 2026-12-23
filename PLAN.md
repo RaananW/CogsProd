@@ -101,7 +101,8 @@ So a new cog goes in the machine of the thing it changes, never next to things i
 | `src/automation.ts` | Where each automation curve is at any moment |
 | `src/envelope.ts` | How the sound cogs shape a single note |
 | `src/transport.ts` | Play, stop, switching sections and opening machines |
-| `src/store.ts` | Project state, undo and autosave |
+| `src/store.ts` | Project state, undo, autosave and the songs that were put aside |
+| `src/notice.ts` | Short messages for the page to show, from any part of the app |
 | `src/audio/` | Clock, voices, recorded instruments, effects and samples (Web Audio) |
 | `scripts/recordings.mjs` | Makes the recorded instruments from free sample libraries |
 | `src/scene/machine.ts` | The 3D machine (Babylon Lite, needs WebGPU) |
